@@ -1,0 +1,7 @@
+# .gitattributes — store and check out every text file with LF line endings.
+#
+# Without this, Git for Windows (core.autocrlf=true) checks files out with
+# CRLF. That breaks .githooks/pre-commit outright ("#!/bin/sh\r" is not a
+# shell), and makes notebooks and the lockfile show whole-file diffs when
+# edited on different platforms.
+* text=auto eol=lf
