@@ -15,7 +15,7 @@
 # Personal activity, not source.
 logs/
 
-# Draft trainer questions from `deno task export-questions`. Reviewed by hand
+# Draft trainer questions from `python lab.py export-questions`. Reviewed by hand
 # before they go into the trainer, so the drafts never live here.
 exports/
 
@@ -33,6 +33,15 @@ exports/
 # Everything else under .claude/ is per-developer session state.
 .claude/*
 !.claude/skills/
+
+# Python: the repo's virtual environment, caches, and scratch work. Recreate
+# the venv from requirements.txt (README); .scratch/ is for throwaway files
+# that must stay inside the repo rather than in a temp folder.
+.venv/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.scratch/
 
 # Editor and OS clutter
 .vscode/

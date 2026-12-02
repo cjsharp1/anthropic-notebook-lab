@@ -6,16 +6,18 @@
 # not remove it from history, so the check runs before the commit, not after.
 # PLAN.md §8.
 #
-# Install once per clone:  deno task hooks
+# Install once per clone:  python lab.py hooks
 #
-# It checks the working tree, so run `deno task strip` and re-stage the
+# It checks the working tree, so run `python lab.py strip` and re-stage the
 # notebooks if it fails. It changes nothing itself: silently rewriting files
 # mid-commit would commit something you never looked at.
 
-if ! command -v deno >/dev/null 2>&1; then
-  echo "pre-commit: deno not found on PATH; cannot check notebook outputs." >&2
-  echo "Install Deno, or commit with a shell that has it on PATH." >&2
-  exit 1
-fi
+for python in .venv/Scripts/python.exe .venv/bin/python; do
+  if [ -x "$python" ]; then
+    exec "$python" lab.py strip-check
+  fi
+done
 
-exec deno task --quiet strip-check
+echo "pre-commit: no .venv found; cannot check notebook outputs." >&2
+echo "Create it first (see README), or the check cannot run." >&2
+exit 1

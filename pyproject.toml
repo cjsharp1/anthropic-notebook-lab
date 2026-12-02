@@ -1,0 +1,27 @@
+# pyproject.toml — tool settings only. The lab is not a package to install:
+# dependencies are pinned in requirements.txt (generated from requirements.in),
+# and notebooks import labkit from the repo root.
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+# Pyflakes, pycodestyle errors, import order, pyupgrade and bugbear: the rules
+# that catch real mistakes, without style opinions the formatter handles.
+select = ["F", "E", "W", "I", "UP", "B"]
+ignore = ["E501"]  # line length is the formatter's job
+
+[tool.mypy]
+python_version = "3.12"
+disallow_untyped_defs = true
+warn_unused_ignores = true
+warn_return_any = true
+# The scripts import their shared helper as a top-level module (`notebook`),
+# the way Python sees them when run as scripts.
+mypy_path = "scripts"
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["nbformat.*", "nbclient.*", "IPython.*"]
+ignore_missing_imports = true

@@ -1,0 +1,10 @@
+# requirements.in — the lab's direct dependencies. requirements.txt is
+# generated from this file; see the comment at its top for the command.
+anthropic       # the Claude SDK, used against both Claude and Ollama
+python-dotenv   # reads .env without touching the process environment
+ipykernel       # the Jupyter kernel VS Code runs the notebooks in
+nbformat        # read and write .ipynb files (scripts)
+nbclient        # run notebooks headless (testing)
+ruff            # lint and format
+mypy            # typecheck
+tzdata          # IANA timezones for zoneinfo; Windows has none built in (notebook 05)

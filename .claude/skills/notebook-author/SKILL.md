@@ -16,14 +16,16 @@ this file: read them first, every time.
 
 Then:
 
-- **New topic:** start from `deno task new <NN>-<name>` (the number from
+- **New topic:** start from `python lab.py new <NN>-<name>` (the number from
   PLAN.md §4). Check the topic's row in PLAN.md §4 and its skills in
   `docs/coverage.md`.
-- **After changing an exercise cell:** `deno task starters`.
+- **After changing an exercise cell:** `python lab.py starters`.
 - **Edit worked notebooks only.** `starters/` is generated.
 - **Verify API facts** against PLAN.md §11 and the official docs before
   writing them into a notebook; anything newer than §11 gets a source URL.
 - **Finish with the checklist** at the end of `docs/authoring.md`. The
-  minimum gate is `deno task strip` then `deno task check`.
+  minimum gate is `python lab.py strip` then `python lab.py check` (with the
+  repo's `.venv` Python). Throwaway scripts go in `.scratch/`, never a temp
+  folder.
 - If a rule you needed was missing from the guides, add it to
   `docs/authoring.md` in the same change.

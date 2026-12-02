@@ -1,9 +1,9 @@
 # labkit reference
 
-Every function, class and constant exported from `labkit/`. Notebooks
-import from `labkit/mod.ts`; the other modules are listed so a reader can
-find where each helper lives. `deno task audit-comments` fails if an
-export is missing from this page.
+Every public function, class and constant in `labkit/`. Notebooks import
+from the package (`from labkit import ...`); the modules are listed so a
+reader can find where each helper lives. `python lab.py audit-comments`
+fails if a public name is missing from this page.
 
 Rules every helper follows (PLAN.md §5):
 
@@ -14,219 +14,196 @@ Rules every helper follows (PLAN.md §5):
   `messages.stream()`).
 - The API key is never rendered, printed or logged.
 
-Draft, step 2 (2026-12-02). Finished in step 4 once real notebooks have
-used it.
+Python since 2026-12-02 (PLAN.md §11, "Move to Python"). Request params are
+plain dicts, exactly as `client.messages.create(**params)` takes them.
 
 ---
 
-## Notebook API (`labkit/mod.ts`)
+## Notebook API (`from labkit import ...`)
 
-### `call(params, options)` (trace.ts)
+### `call(params, *, provider, label=None, allow_unsupported=False, quiet=False, open=False)` (trace.py)
 
-```ts
-call(params: Anthropic.MessageCreateParamsNonStreaming, options: CallOptions): Promise<Anthropic.Message>
-```
+One non-streaming `client.messages.create(**params)`. Returns the SDK
+`Message`, unchanged.
 
-One non-streaming `client.messages.create(params)`.
+| Option | Meaning |
+|---|---|
+| `provider` | `"claude"` or `"local"`. Required, so every cell says where it went. |
+| `label` | Name in the title, the timeline and the log. |
+| `allow_unsupported` | Send to local even when the guard objects. For "watch Ollama ignore it" demos. |
+| `quiet` | Render nothing; still logged and counted. For loops. |
+| `open` | Start the request/response trees expanded. |
 
 - **Renders**: title (`#n label · run: name`), summary line, the answer
   text, the request and the response as collapsible trees.
 - **Logs**: one line in `logs/<date>.jsonl` (`kind: "call"`).
-- **Returns**: the SDK `Message`, unchanged.
 - **Errors**: rendered (status, type, message, request id), then
-  rethrown unchanged, so `catch (e) { if (e instanceof
-  Anthropic.RateLimitError) ... }` works.
-- **Provider**: the guard runs first on `"local"` (see `checkRequest`).
+  re-raised unchanged, so `except anthropic.RateLimitError:` works.
+- **Provider**: the guard runs first on `"local"` (see `check_request`).
 
-```ts
-const msg = await call({ model, max_tokens: 100, messages }, { provider: knobs.provider, label: "first try" });
+```python
+msg = call({"model": model, "max_tokens": 100, "messages": messages}, provider=knobs["provider"], label="first try")
 ```
 
-### `CallOptions` (trace.ts)
+### `stream(params, *, provider, ..., on_event=None)` (stream.py)
 
-| Field | Meaning |
-|---|---|
-| `provider` | `"claude"` or `"local"`. Required, so every cell says where it went. |
-| `label` | Name in the title, the timeline and the log. |
-| `allowUnsupported` | Send to local even when the guard objects. For "watch Ollama ignore it" demos. |
-| `quiet` | Render nothing; still logged and counted. For loops. |
-| `open` | Start the request/response trees expanded. |
-
-### `stream(params, options)` (stream.ts)
-
-```ts
-stream(params: Anthropic.MessageCreateParamsNonStreaming, options: StreamOptions): Promise<Anthropic.Message>
-```
-
-A streaming call via the SDK's `client.messages.stream(params)`.
+A streaming call via `client.messages.stream(**params)`. Same options as
+`call`, plus `on_event`, called with every raw API event as it arrives.
 
 - **Renders**: the text live as it arrives (one display updated in
   place), then the full view: summary, text, the event list in order
   (runs collapsed, `content_block_delta:text_delta ×12`), request
   (showing `stream: true`) and final message.
 - **Logs**: `kind: "stream"`, with the compacted event list. On a failure
-  mid-stream, the partial text and events so far.
-- **Returns**: `finalMessage()`.
+  mid-stream, the partial text and the events so far.
+- **Returns**: `get_final_message()`.
+- **Python detail**: the SDK's `MessageStream` also yields convenience
+  events it makes up itself (`text`, `thinking`, `input_json`,
+  `citation`, `signature`). labkit shows and passes on only the raw API
+  events (`RAW_EVENT_TYPES`).
 
-### `StreamOptions` (stream.ts)
+### `run(name)` (trace.py)
 
-`CallOptions` plus `onEvent?: (event) => void`, called with every raw
-`MessageStreamEvent` before labkit handles it. Use it in exercises that
-inspect events yourself.
+A context manager. Every `call` and `stream` inside the `with` block goes
+into one numbered timeline with totals, rendered when the block ends or
+raises. Calls inside are logged with `run: name`. Runs do not nest.
 
-### `run(name, fn)` (trace.ts)
-
-```ts
-run<T>(name: string, fn: () => Promise<T>): Promise<T>
+```python
+with run("agent loop"):
+    result = agent_loop(task)
 ```
 
-Groups every `call` and `stream` inside `fn` into one numbered timeline
-with totals, rendered when `fn` finishes or throws. Calls inside are
-logged with `run: name`. Runs do not nest (it throws), and two runs
-awaited concurrently would share state: notebooks run one at a time.
+### `session()` (trace.py)
 
-### `session()` (trace.ts)
+Renders every call since the kernel started, with totals, and returns the
+totals as a dict (`calls`, `input`, `output`, `cache_write`, `cache_read`,
+`cost`, `unpriced`). Assign the result (`totals = session()`), or Jupyter
+echoes the dict.
 
-Renders every call since the kernel started, with totals, and returns
-the totals (`{ calls, input, output, cacheWrite, cacheRead, cost,
-unpriced }`). Assign the result (`const totals = await session()`):
-the Deno kernel echoes a bare expression's value even with a semicolon.
+### `show(value, title="value")` (render.py)
 
-### `flush(ms = 100)` (inspect.ts)
+Renders any value, SDK objects included, as a collapsible JSON tree. Long
+strings (base64 images) are shortened with their length shown.
 
-Waits for the kernel to deliver what the cell printed. **End every cell
-that uses `console.log` with `await flush();`** (the audit checks). The
-Deno kernel can report a cell finished before sending its console output,
-and the client then drops the late lines, silently and only some of the
-time. labkit's own HTML output is awaited and not affected. Measurements
-are in the function's comment and PLAN.md §11.
+### `load_preset(name, **overrides)` (presets.py)
 
-### `show(value, title?)` (inspect.ts)
+Reads `presets/<name>.json`, drops `$`-prefixed note keys, merges the
+keyword overrides over it (top level only; lists replaced) and checks
+that `model`, `max_tokens` and `messages` are present. See
+`docs/presets.md`.
 
-Renders any value as a collapsible JSON tree. Long strings (base64
-images) are shortened with their length shown.
+### `client(provider)` (client.py)
 
-### `loadPreset(name, overrides?)` (presets.ts)
+The cached SDK client. Claude: `anthropic.Anthropic(api_key=...,
+base_url="https://api.anthropic.com")` with the key from this repo's
+`.env`; raises a clear error when there is none. Local: Ollama's base URL
+and a dummy key. Use it for the "raw SDK call" cell and for endpoints
+labkit does not wrap (`count_tokens`, batches).
 
-Reads `presets/<name>.json`, drops `$`-prefixed note keys, merges
-`overrides` over it (top level only; arrays replaced) and checks that
-`model`, `max_tokens` and `messages` are present. See `docs/presets.md`.
+### `model_for(provider, job="text")` (client.py)
 
-### `client(provider)` (client.ts)
+Default model for `"text"` or `"vision"`. Claude: `claude-haiku-5-5`.
+Local: `LOCAL_MODEL` / `LOCAL_VISION_MODEL` from `.env`, else
+`llama3.2:3b` / `qwen3.5:4b`.
 
-The cached SDK client. Claude: `new Anthropic({ apiKey, baseURL:
-"https://api.anthropic.com" })` with the key from this repo's `.env`;
-throws a clear error when there is none. Local: Ollama's base URL and a
-dummy key. Use it for the "raw SDK call" cell and for endpoints labkit
-does not wrap (`countTokens`, batches).
-
-### `modelFor(provider, job?)` (client.ts)
-
-Default model for `"text"` (default) or `"vision"`. Claude:
-`claude-haiku-5-5`. Local: `LOCAL_MODEL` / `LOCAL_VISION_MODEL` from
-`.env`, else `llama3.2:3b` / `qwen3.5:4b`.
-
-### `resetClients()` (client.ts)
+### `reset_clients()` (client.py)
 
 Forgets cached clients and the parsed `.env`. Run after editing `.env`
 instead of restarting the kernel.
 
-### `SDK_VERSION` (client.ts)
+### `SDK_VERSION` (client.py)
 
-The installed `@anthropic-ai/sdk` version. Printed by every setup cell,
-which also makes a silently failed import visible.
+The installed `anthropic` version. Printed by every setup cell.
 
-### `messageText(message)` (trace.ts)
+### `message_text(message)` (trace.py)
 
-The text blocks of a `Message`, joined. Filters by `type === "text"`
+The text blocks of a `Message`, joined. Filters by `block.type == "text"`
 rather than reading `content[0]`.
 
-### `summarizeUsage(usage, model, provider, options?)` (usage.ts)
+### `summarize_usage(usage, model, provider, *, batch=False)` (usage.py)
 
-Names and prices a `usage` object: `input`, `output`, `cacheWrite5m`,
-`cacheWrite1h`, `cacheRead`, `totalInput`, `cost` (null when the model is
-not priced), `notes`. `{ batch: true }` applies the 50% discount. Local
-calls cost 0 and are noted as approximate.
+Names and prices a `usage` object (SDK object or dict): a `UsageSummary`
+with `input`, `output`, `cache_write_5m`, `cache_write_1h`, `cache_read`,
+`total_input`, `cost` (None when the model is not priced) and `notes`.
+`batch=True` applies the 50% discount. Local calls cost 0 and are noted as
+approximate.
 
-### `formatCost(dollars)` (usage.ts)
+### `format_cost(dollars)` (usage.py)
 
 `$0.000009` below a cent, `$0.0123` below a dollar, `$1.23` above;
-`"unpriced"` for null.
+`"unpriced"` for None.
 
-### `GuardError` (providers.ts)
+### `GuardError` (providers.py)
 
-Thrown when the guard refuses a local request. `reasons` lists each
+Raised when the guard refuses a local request. `reasons` lists each
 problem; the message says how to switch provider or override.
 
-### `Provider` (providers.ts)
+### `Provider` (providers.py)
 
-`"claude" | "local"`.
-
-### `Anthropic` (re-export)
-
-The SDK's default export, at the version pinned in `deno.json`, for
-types (`Anthropic.MessageCreateParamsNonStreaming`) and error classes.
+`Literal["claude", "local"]`.
 
 ---
 
 ## Internals
 
-Exported for other labkit modules; notebooks rarely need them.
+Public in their modules, for other labkit modules; notebooks rarely need
+them.
 
-### providers.ts
+### providers.py
 
-- `checkRequest(provider, params)`: returns `GuardResult`, which is
-  `{ errors, warnings }`. Empty for Claude. For local, errors on: sampling
+- `check_request(provider, params)`: returns a `GuardResult`
+  (`errors`, `warnings`). Empty for Claude. For local, errors on: sampling
   parameters, prefill, `budget_tokens` thinking (Claude rejects these);
   `tool_choice`, `output_config`, `cache_control`, `metadata`, adaptive
   thinking, `mcp_servers`, document blocks (Ollama ignores or fails on
   these). Warns on `stop_sequences` (Ollama reports `end_turn`), images
-  on a text-only model, and qwen without `thinking: disabled`. PLAN.md
-  §11 D7 has the evidence.
+  on a text-only model, and qwen without `thinking` disabled. PLAN.md §11
+  D7 has the evidence.
 - `DEFAULT_MODELS`, `CLAUDE_BASE_URL`, `DEFAULT_OLLAMA_BASE_URL`.
 
-### client.ts
+### client.py
 
-- `REPO_ROOT`: found from the module's own URL, so `.env`, `logs/`
+- `REPO_ROOT`: found from the module's own location, so `.env`, `logs/`
   and `presets/` resolve the same from `notebooks/` and `starters/`.
-- `baseURLFor(provider)`: shown in each rendered request.
-- `redactKey(value)`: replaces the key anywhere in a value; applied
-  to everything logged.
+- `base_url_for(provider)`: shown in each rendered request.
+- `redact_key(value)`: replaces the key anywhere in a value; applied to
+  everything logged.
 
-### trace.ts
+### trace.py
 
-- `guard(params, options, title)`: runs `checkRequest`; renders and
-  throws on refusal; returns warnings.
-- `callTitle(kind, label)`, `recordCall(record)`, `currentRunName()`,
-  `CallRecord`: run and session bookkeeping shared with stream.ts.
-- `describeError(error)`: `{ status, type, message, requestId }` from
-  an SDK error or a connection failure.
+- `guard(params, provider, allow_unsupported, title)`: runs
+  `check_request`; renders and raises on refusal; returns warnings.
+- `call_title(kind, label)`, `record_call(record)`, `current_run_name()`,
+  `CallRecord`: run and session bookkeeping shared with stream.py.
+- `describe_error(error)`: `status`, `type`, `message`, `request_id`
+  from an SDK error or a connection failure.
 
-### stream.ts
+### stream.py
 
-- `eventName(event)`: `"content_block_delta:text_delta"` style names.
-- `compactEvents(names)`: collapses consecutive repeats, keeps order.
+- `RAW_EVENT_TYPES`: the event types the API itself sends.
+- `event_name(event)`: `"content_block_delta:text_delta"` style names.
+- `compact_events(names)`: collapses consecutive repeats, keeps order.
 
-### inspect.ts
+### render.py
 
-- `display(html, text, displayId?)`, `updateDisplay(html, text,
-  displayId)`: Jupyter `display_data` / `update_display_data` through
-  `Deno.jupyter.broadcast`. Outside the kernel, `display` prints `text`.
-- `inNotebook()`, `newDisplayId()`.
-- `renderCall(view)` with `CallView`, `summaryLine(usage, stop, ms)`,
-  `jsonTree(value, openDepth)`, `textHtml(text)`, `escapeHtml(text)`.
+- `display(html, text, *, updatable=False)`, `update_display(handle,
+  html, text)`: IPython displays; with `updatable=True`, `display`
+  returns a handle that `update_display` replaces in place. Outside a
+  kernel, `display` prints `text`.
+- `in_notebook()`, `to_jsonable(value)` (SDK objects become plain JSON via
+  `model_dump`), `esc(text)`.
+- `render_call(view)` with `CallView`, `summary_line(usage, stop, ms)`,
+  `json_tree(value, open_depth)`, `text_html(text)`.
 
-### usage.ts
+### usage.py
 
-- `PRICES`, `PRICES_CHECKED`, `UsageSummary`. Prices checked 2026-12-02
-  (PLAN.md §11 D4).
+- `PRICES` (model ID → `Rates`), `PRICES_CHECKED`, `UsageSummary`.
+  Prices checked 2026-12-02 (PLAN.md §11 D4).
 
-### presets.ts
+### presets.py
 
-- `readPreset(name)` returns the raw file, notes included; `Preset` is
-  its type.
+- `read_preset(name)` returns the raw file, notes included.
 
-### log.ts
+### log.py
 
-- `appendLog(entry)` with `LogEntry`. Never throws; a write failure is
-  only a warning.
+- `append_log(entry)`. Never raises; a write failure is only a warning.

@@ -2,7 +2,7 @@
 
 A preset is a request shape too big for a knobs cell: a long system
 prompt, a tool set, a multi-turn conversation. It lives in
-`presets/<name>.json` and loads with `loadPreset(name, overrides)`.
+`presets/<name>.json` and loads with `load_preset(name, **overrides)`.
 
 Draft, step 2 (2026-12-02).
 
@@ -25,12 +25,12 @@ with `$`:
 - **Leave out `model` and `max_tokens`** unless the preset only makes
   sense with one model. The knobs cell supplies them, so one preset works
   on both providers.
-- **`$` keys are notes.** `loadPreset` drops them; they are never sent.
+- **`$` keys are notes.** `load_preset` drops them; they are never sent.
   Use `$comment` on every preset.
 
 ## Merge rule
 
-`loadPreset(name, overrides)`:
+`load_preset(name, **overrides)`:
 
 1. Starts from the file.
 2. Drops `$` keys.
@@ -45,15 +45,15 @@ Why so simple: a deep or concatenating merge makes "what was actually
 sent?" a puzzle, and this lab exists to make that question trivial. To
 add one tool to a preset's list, do it in code where it is visible:
 
-```ts
-const base = loadPreset("weather-tools", { model, max_tokens: 300 });
-const params = { ...base, tools: [...base.tools!, myTool] };
+```python
+base = load_preset("weather-time-tools", model=model, max_tokens=300)
+params = {**base, "tools": [*base["tools"], my_tool]}
 ```
 
 ## Claude-only fields
 
 These fields are refused on the local provider by labkit's guard
-(`checkRequest` in `labkit/providers.ts`). A preset that uses any of them
+(`check_request` in `labkit/providers.py`). A preset that uses any of them
 must say so in `$claudeOnly`, and notebooks must use it only with
 `provider: "claude"`:
 
@@ -63,7 +63,7 @@ document blocks. Also never valid on current Claude models, on either
 provider: `temperature`, `top_p`, `top_k`, a final assistant message
 (prefill), `thinking: {type: "enabled"}`.
 
-Keep this list in step with `checkRequest`.
+Keep this list in step with `check_request`.
 
 ## Naming
 

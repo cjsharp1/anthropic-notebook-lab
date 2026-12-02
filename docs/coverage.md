@@ -15,7 +15,7 @@ least-covered rows first.
   domain's skills. The guide does not weight individual skills, so treat
   this as an estimate.
 - Status: `not started` → `worked` (worked notebook built) → `solved`
-  (solved from the starter) → `confident`. `deno task coverage` (step 3)
+  (solved from the starter) → `confident`. `python lab.py coverage`
   will read this table and print weighted progress.
 - Exercise IDs are `NN-<type>-<short-name>`, added as notebooks are built.
 

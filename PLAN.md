@@ -5,13 +5,14 @@ exam: the Messages API worked through as code, one notebook per topic,
 with every request, response, token count and cost rendered right under
 the cell that caused it.
 
-Status: **step 4 done (2026-12-02): the minimum useful lab.** Steps
-0–4 are complete. Notebooks 00, 03, 05, 06 and 08 are built with
-starters and verified on every provider they support (Claude and
-Ollama; 08 Claude only), worked and starter versions both. Authoring
-docs revised from building them. **Chris can study from here.** Next:
-step 5, remaining notebooks in coverage order: 04, 15, 11, 14, 17, 13,
-09, 01, 02, 07, 10, 12, 16, 99.
+Status: **step 4 done, now in Python (2026-12-02).** Steps 0–4 are
+complete. The lab moved from Deno/TypeScript to Python after Deno
+repeatedly triggered the company's endpoint security alerts (§11, "Move
+to Python"). Notebooks 00, 03, 05, 06 and 08 are built with starters and
+verified in Python on every provider they support (Claude and Ollama; 08
+Claude only), worked and starter versions both. **Chris can study from
+here.** Next: step 5, remaining notebooks in coverage order: 04, 15, 11,
+14, 17, 13, 09, 01, 02, 07, 10, 12, 16, 99.
 
 Conventions in this document:
 
@@ -66,7 +67,8 @@ along.
 - No web UI, no custom notebook front end, no cell runner. Jupyter is
   the front end.
 - No hosting. Runs locally only.
-- No Python. TypeScript only, matching the other labs (see §2).
+- No TypeScript or Deno. The lab was planned in TypeScript to match the
+  other labs, and moved to Python in step 4 (§2, §11 "Move to Python").
 - No Claude Code automation beyond what the exam tests. Notebook 17
   drives Claude Code headless (`claude -p`) to teach D3 (8%); building
   Claude Code workflows or plugins for their own sake stays out. The
@@ -85,31 +87,29 @@ outputs saved next to the code. Building that from scratch means a
 code editor, a sandboxed execution backend and state management, which
 is a bigger project than the learning it serves.
 
-**Deno's Jupyter kernel for TypeScript.** All existing labs are
-TypeScript. `deno jupyter` gives a first-party TS kernel that can import
-`npm:@anthropic-ai/sdk` directly and render HTML with
-`Deno.jupyter.html`, and update a display in place with
-`Deno.jupyter.broadcast("update_display_data", …)` (verified, §11 D2).
-Streaming works inside the kernel against both providers. VS Code opens
-`.ipynb` natively and lists the `deno` kernelspec; kernel selection in
-Cursor is still unverified (not installed on this machine).
+**Python and the standard Jupyter kernel.** The lab was built on
+Deno's TypeScript kernel through step 4, then moved to Python (§11, "Move
+to Python"): Deno running with full permissions is a malware pattern that
+endpoint security flags, and its kernel cannot be restricted. The
+standard Python kernel (`ipykernel`) is everyday developer tooling, VS
+Code supports it fully, IPython updates a display in place
+(`display(..., display_id=True)` then `handle.update(...)`), and it
+delivers all printed output (the Deno kernel dropped late lines). The
+`anthropic` Python SDK covers everything the notebooks use.
 
-Two traps found in step 0, both handled in `labkit` and `deno.json`:
-Deno 2.9 refuses npm versions published under 24 hours ago (keep the
-policy, pin a version at least a day old), and a failed `npm:` import
-in a notebook cell shows **no error output**, only later
-`ReferenceError`s.
+Environment: a repo-local `.venv` (git-ignored) with exact pins in
+`requirements.txt`, compiled from `requirements.in` by
+`uv pip compile --exclude-newer <date>`: a cutoff date that refuses
+freshly published versions, the same supply-chain guard Deno applied by
+default. Throwaway scripts live in `.scratch/` inside the repo, never in
+a temp folder.
 
-Trade-off: Deno tasks (`deno.json`) replace npm scripts. Keep the task
-*names* identical to the other labs (`check-env`, `audit-comments`,
-`typecheck`) so muscle memory carries over.
-
-Fallback if the Deno kernel fails step 0: a Python kernel with the
-`anthropic` package, same notebook layout, same helper design. Record
-the switch in §11.
+Tasks run through `lab.py` (`python lab.py <task>`), keeping the other
+labs' task *names* (`check-env`, `audit-comments`, `typecheck`) so muscle
+memory carries over.
 
 **Two providers, one SDK.** Ollama (v0.14.0+) serves a subset of the
-Messages API at `/v1/messages`, so the same `@anthropic-ai/sdk` client
+Messages API at `/v1/messages`, so the same `anthropic` SDK client
 talks to either Claude or a local model by changing `baseURL` (and a
 dummy key for Ollama). `provider: "claude" | "local"` is a knob in every
 notebook. Local runs are free reps; Claude runs are where the
@@ -180,32 +180,37 @@ anthropic-notebook-lab/
 ├── PLAN.md                 # this file, kept as the build's record
 ├── LICENSE                 # MIT
 ├── index.html              # carried over: GitHub Pages one-page overview
-├── deno.json               # tasks, import map (npm:@anthropic-ai/sdk pinned)
+├── lab.py                  # task runner: python lab.py <task>
+├── requirements.in         # direct dependencies
+├── requirements.txt        # exact pins, generated by uv with a date cutoff
+├── pyproject.toml          # ruff and mypy settings
 ├── .env.example            # ANTHROPIC_API_KEY=, OLLAMA_BASE_URL=, LOCAL_MODEL=
 ├── .gitignore              # .env, logs/, exports/, .ipynb_checkpoints/, *.mine.ipynb
 ├── labkit/
-│   ├── client.ts           # SDK client per provider (Claude or Ollama baseURL); key never printed
-│   ├── providers.ts        # provider config + the Claude-only feature guard
-│   ├── inspect.ts          # request/response → HTML JSON tree + summary line
-│   ├── usage.ts            # tokens → dollars (pricing table, see §6.2)
-│   ├── trace.ts            # groups calls into a run; renders the timeline
-│   ├── stream.ts           # collects stream events; renders event list
-│   ├── presets.ts          # loadPreset("name") → typed request params
-│   └── log.ts              # append each call to logs/<date>.jsonl
+│   ├── __init__.py         # the notebook API: from labkit import call, stream, ...
+│   ├── client.py           # SDK client per provider (Claude or Ollama base_url); key never printed
+│   ├── providers.py        # provider config + the Claude-only feature guard
+│   ├── render.py           # request/response → HTML JSON tree + summary line
+│   ├── usage.py            # tokens → dollars (pricing table, see §6.2)
+│   ├── trace.py            # call, run (a with block), session; renders the timeline
+│   ├── stream.py           # collects stream events; renders event list
+│   ├── presets.py          # load_preset("name", **overrides) → request params
+│   └── log.py              # append each call to logs/<date>.jsonl
 ├── presets/                # JSON request shapes used by the notebooks
 ├── data/                   # small fixtures: images, a PDF, sample docs
 ├── notebooks/              # worked notebooks, see §4
 ├── starters/               # same notebooks with exercise cells blanked, see §4.1
 ├── templates/
-│   └── topic.ipynb         # skeleton used by `deno task new`
+│   └── topic.ipynb         # skeleton used by `python lab.py new`
 ├── scripts/
-│   ├── check-env.ts        # carried over: inspects .env only
-│   ├── audit-comments.ts   # carried over, extended to notebooks (§8)
-│   ├── strip-outputs.ts    # clears outputs from every .ipynb
-│   ├── make-starters.ts    # notebooks/ → starters/ (§4.1)
-│   ├── new-topic.ts        # `deno task new <name>` (§4.2)
-│   ├── coverage.ts         # `deno task coverage` (§4.3)
-│   └── export-questions.ts # notebooks → trainer questions (§4.6)
+│   ├── notebook.py         # .ipynb read/write shared by the scripts
+│   ├── check_env.py        # carried over: inspects .env only
+│   ├── audit_comments.py   # carried over, extended to notebooks (§8)
+│   ├── strip_outputs.py    # clears outputs from every .ipynb
+│   ├── make_starters.py    # notebooks/ → starters/ (§4.1)
+│   ├── new_topic.py        # `python lab.py new <name>` (§4.2)
+│   ├── coverage.py         # `python lab.py coverage` (§4.3)
+│   └── export_questions.py # notebooks → trainer questions (§4.6)
 ├── .claude/
 │   └── skills/
 │       └── notebook-author/SKILL.md   # §5.1: points Claude Code at the guides
@@ -220,12 +225,12 @@ anthropic-notebook-lab/
 ### 3.2 One cell, end to end
 
 1. Reader edits the knobs cell and runs a cell that calls
-   `call(params)` from `labkit/trace.ts`.
+   `call(params, provider=...)` from `labkit/trace.py`.
 2. `call` records the request, sends it through the SDK client, records
    the response or error.
-3. `inspect.ts` renders request, response and the usage/cost summary as
+3. `render.py` renders request, response and the usage/cost summary as
    HTML under the cell.
-4. `log.ts` appends one JSON line.
+4. `log.py` appends one JSON line.
 5. The function returns the SDK's own `Message` object unchanged, so
    the reader's code works with real SDK types.
 
@@ -267,11 +272,14 @@ Notebooks 15, 16 and 17 were added for that (§11 Q1).
 
 Notebook 17 notes:
 
-- Every run happens in a fresh temp directory the cell creates, with its
-  own `CLAUDE.md` and `.claude/settings.json`, so it never reads or edits
-  this repo or the reader's real config. The cell prints the directory
+- Every run happens in a fresh throwaway directory the cell creates, with
+  its own `CLAUDE.md` and `.claude/settings.json`, so it never reads or
+  edits this repo or the reader's real config. It must sit outside the
+  repo (or the repo's own `CLAUDE.md` would join the hierarchy) and,
+  given the endpoint security alerts (§11 "Move to Python"), not in a
+  system temp folder: decide the location at build time. The cell prints the directory
   tree before each run so the precedence lesson is visible.
-- It runs the CLI through `Deno.Command`, and `labkit` renders the JSON
+- It runs the CLI through `subprocess`, and `labkit` renders the JSON
   result (`result`, `total_cost_usd`, `num_turns`, `session_id`) and the
   `stream-json` events with the same inspector as API calls.
 - Claude Code reads the shell's own auth and base URL, unlike the
@@ -305,12 +313,12 @@ How starters are made:
 - In the worked notebook, each cell the reader should write is tagged
   `exercise` in its cell metadata, and has a markdown cell above it
   stating the goal and a one-line hint.
-- `scripts/make-starters.ts` copies every notebook to `starters/`,
+- `scripts/make_starters.py` copies every notebook to `starters/`,
   replaces each `exercise`-tagged cell's source with
-  `// TODO: <goal from the cell above>` plus any function signature the
-  rest of the notebook depends on, and clears outputs.
-- Starters are generated, never hand-edited. `deno task starters`
-  regenerates them; `deno task check-starters` fails if `starters/` is
+  `# TODO: <goal from the cell above>` plus the lines marked `# @keep` /
+  `# @starter` (docs/authoring.md), and clears outputs.
+- Starters are generated, never hand-edited. `python lab.py starters`
+  regenerates them; `python lab.py check-starters` fails if `starters/` is
   out of date with `notebooks/`.
 - Each notebook tags 2–5 exercise cells, chosen for exam relevance.
   Setup, rendering and plumbing are never exercises.
@@ -319,9 +327,9 @@ Working copies: the reader solves exercises in a copy
 (`starters/NN-name.mine.ipynb`, git-ignored via `*.mine.ipynb`), so
 regenerating starters never overwrites their work.
 
-### 4.2 New topics (`deno task new <name>`)
+### 4.2 New topics (`python lab.py new <name>`)
 
-`scripts/new-topic.ts` copies `templates/topic.ipynb` to
+`scripts/new_topic.py` copies `templates/topic.ipynb` to
 `notebooks/NN-<name>.ipynb` with the next free number. The template
 holds:
 
@@ -345,7 +353,7 @@ notebook(s) and exercise IDs that cover it, and a status column
   first.
 - Shows gaps honestly: any row with no notebook is either given one or
   marked "study elsewhere" with a link (docs, course module).
-- `deno task coverage` prints the table with weighted progress, so
+- `python lab.py coverage` prints the table with weighted progress, so
   "how ready am I" is a number, not a feeling.
 
 ### 4.4 "Which would you choose" sections
@@ -378,7 +386,7 @@ Aim per notebook: at least one `predict` and one `fix`.
 
 ### 4.6 Export to the Certification Trainer
 
-`scripts/export-questions.ts` (`deno task export-questions`) turns
+`scripts/export_questions.py` (`python lab.py export-questions`) turns
 finished notebooks into scenario questions for Chris's **Anthropic
 Certification Trainer** repo, tagged to the CCDV-F exam:
 
@@ -456,9 +464,8 @@ HTML: they are working references read in the editor and by agents.
 - Checklist before commit: fresh-kernel run on each supported provider,
   starters regenerated and checked, outputs stripped, `audit-comments`
   and `typecheck` pass, the §4 table updated.
-- Troubleshooting the Deno kernel: selecting it in VS Code/Cursor,
-  restarting after a `labkit` change, npm import caching, display
-  quirks found in step 0.
+- Troubleshooting the kernel: the venv, selecting it in VS Code,
+  restarting after a `labkit` change, headless runs.
 
 **`docs/labkit.md`: helper reference**
 
@@ -480,7 +487,7 @@ A short skill so Claude Code builds notebooks the same way every time,
 whether creating a topic or adding exercises. It does not repeat the
 guides: it tells Claude Code to read `docs/authoring.md`,
 `docs/labkit.md` and `docs/presets.md` first, start from
-`deno task new`, and finish with the authoring checklist. `CLAUDE.md`
+`python lab.py new`, and finish with the authoring checklist. `CLAUDE.md`
 points to the skill and the guides.
 
 ---
@@ -496,7 +503,7 @@ whether a key is present and well-formed.
 
 ### 6.2 Models and pricing
 
-One table in `labkit/usage.ts` (model ID → price per million tokens for
+One table in `labkit/usage.py` (model ID → price per million tokens for
 input, output, 5m cache write, 1h cache write, cache read; batch is a
 flat 50% off). Reuse `anthropic-chat-lab`'s `server/models.ts` and
 `server/usage.ts` as the starting point, with the prices in §11 D4
@@ -518,9 +525,9 @@ notebook prints an estimated cost and requires the reader to flip a
 0. **Verify facts (§10).** No code until done. Build
    `docs/coverage.md` from the official exam guide and reorder §4 and
    this build order by exam weight if they disagree. Correct this plan.
-1. Repo skeleton: `deno.json`, `.env.example`, `.gitignore`, LICENSE,
+1. Repo skeleton: tasks and pinned dependencies, `.env.example`, `.gitignore`, LICENSE,
    `check-env`, `strip-outputs`, `audit-comments`.
-2. All of `labkit/` (`client`, `providers`, `inspect`, `usage`, `log`,
+2. All of `labkit/` (`client`, `providers`, `render`, `usage`, `log`,
    `trace`, `stream`, `presets`); prove it in notebook 00 on both
    providers. Draft `docs/authoring.md`, `docs/labkit.md`,
    `docs/presets.md` and the notebook-author skill.
@@ -546,26 +553,26 @@ notebook prints an estimated cost and requires the reader to flip a
    run all checks. Re-read the authoring docs against the finished
    notebooks and fix any drift.
 
-Each step ends with `deno task typecheck`, `deno task audit-comments`
-and `deno task strip`.
+Each step ends with `python lab.py strip` and `python lab.py check`
+(typecheck, lint, audit-comments, strip-check, check-starters).
 
 ---
 
 ## 8. Conventions (carried over)
 
-- Every `.ts` file opens with a header comment naming the file and
+- Every `.py` file opens with a module docstring naming the file and
   explaining what it does, why it exists and which concept it teaches.
 - Comments explain *why*, and especially the trap. Never delete a
   comment that prevents a regression.
 - Every notebook opens with a markdown cell explaining the concept and
   what to watch for in the output, and each code cell has a one-line
   markdown cell above it saying what it demonstrates.
-- `audit-comments` enforces both: `.ts` headers, and a first markdown
+- `audit-comments` enforces both: module docstrings, and a first markdown
   cell of meaningful length in every notebook.
-- Notebooks are committed with outputs cleared: run `deno task strip`
+- Notebooks are committed with outputs cleared: run `python lab.py strip`
   before every commit.
 - Edit worked notebooks only; starters are regenerated from them. When
-  an exercise cell changes, run `deno task starters` in the same commit.
+  an exercise cell changes, run `python lab.py starters` in the same commit.
 - Readability beats cleverness. This repo is read to learn from.
 - American English throughout.
 
@@ -573,12 +580,14 @@ and `deno task strip`.
 
 ## 9. Risks
 
-- **Deno kernel quirks** with npm packages or streaming. Mitigation:
-  step 0 spike; Python fallback (§2).
+- **Endpoint security alerts.** Tooling that looks like an attacker's
+  (a script runtime with blanket permissions, scripts run from temp
+  folders) gets flagged. Mitigation: standard Python tooling, a repo-local
+  venv and `.scratch/`, no temp-folder execution (§11 "Move to Python").
 - **Stale API facts.** Feature names and prices move. Mitigation:
   every **verify** item checked against official docs, with the date
   recorded.
-- **Secrets in outputs.** Mitigation: redaction in `inspect.ts`, strip
+- **Secrets in outputs.** Mitigation: redaction in `labkit/client.py`, strip
   task before commit, `.env` git-ignored.
 - **Local model teaches the wrong lesson.** A weak local model's tool
   use or instruction following can look like API behavior. Mitigation:
@@ -614,6 +623,8 @@ The **verify** markers left in earlier sections are resolved there.
 9. The Anthropic Certification Trainer's question schema, and whether
    it can display code/trace snippets (§4.6).
 10. The TypeScript Claude Agent SDK package name and current API
+    (since the move to Python: re-verify for the Python package before
+    notebook 14)
     (notebook 14).
 
 Record each answer with its source URL and date in §11.
@@ -623,6 +634,12 @@ Record each answer with its source URL and date in §11.
 ## 11. Decisions
 
 (Filled in during the build. Each entry: date, decision, why.)
+
+**Read the entries in order.** Steps 0–4 were built on Deno and
+TypeScript; entries that mention `deno.json`, `.ts` files, `flush()` or
+the Deno kernel describe that period and are kept as the record. The
+lab moved to Python at the end of step 4: see "Move to Python" below,
+which supersedes them where they conflict.
 
 ### Step 0 findings (2026-12-02)
 
@@ -891,6 +908,56 @@ format (§4.6); no trainer issue needed.
   key by hand. Nothing reads `anthropic-chat-lab/.env` any more. Why:
   the lab's spend shows separately, and no repo depends on another
   repo's secrets.
+
+### Move to Python (2026-12-02)
+
+**Decision:** replace Deno and TypeScript with Python throughout: labkit,
+scripts, notebooks, template, docs. Deno's kernelspec and the `%TEMP%`
+scratch folder removed; Deno itself to be uninstalled once no editor
+holds its kernel open.
+
+**Why:** the company's endpoint security raised repeated alerts,
+"Attacker Behavior Analytics > Suspicious Process - Payload Execution via
+Deno with Permissive Sandbox Flags". Deno has been used by malware as a
+script loader with blanket permissions, so the pattern is a detection in
+its own right. Contributing causes, worst first: test scripts run with
+`deno run -A` from `%TEMP%`; a Python venv in `%TEMP%` launching
+`deno.exe`; and the Deno Jupyter kernel itself, which always runs with
+full permissions and cannot be restricted. The last one meant every
+notebook session matched the pattern, for Chris and for anyone cloning
+the lab. Node with a TypeScript kernel was rejected: the last `tslab`
+release was in June 2024 and the last `ijavascript` one in November 2021.
+
+**What changed:**
+- `labkit/` is Python with the `anthropic` SDK (2.16.0). Same design and
+  behavior; Python names (`load_preset`, `model_for`, `message_text`,
+  keyword options such as `allow_unsupported=True`), `run` is a `with`
+  block, and `inspect.ts` became `render.py`. Request params are dicts.
+- `flush()` is gone: the standard Python kernel delivered 400 of 400
+  printed lines, three runs out of three, where the Deno kernel lost some.
+- Scripts are Python (`scripts/*.py`), run through `lab.py`. Gate: mypy,
+  ruff (lint and format check), audit, strip-check, check-starters.
+  Deno's per-task permissions have no Python equivalent; nothing in the
+  scripts needs more than reading and writing repo files.
+- Supply-chain guard kept: `uv pip compile --exclude-newer 2026-12-01`
+  refuses versions newer than the cutoff, as Deno's minimum dependency
+  age did. `tzdata` added (Windows has no IANA timezone database;
+  notebook 05's `get_time` needs it).
+- Starter markers are `# @keep` / `# @starter`; a kept function keeps its
+  docstring so the stub is valid Python.
+- Python SDK specifics found while porting: it also reads
+  `ANTHROPIC_BASE_URL` when `base_url` is unset (the pin stays); it raises
+  `ValueError` for long non-streaming requests; its `MessageStream`
+  yields convenience events (`text`, `thinking`, `input_json`...) on top
+  of the raw API events, so labkit and notebook 03 tell them apart; a
+  field Ollama omits (`stop_reason` in `message_start`) reads as `None`,
+  the same as Claude's `null`.
+- Notebook 08's `max_tokens` raised from 60 to 150: Haiku 5.5's adaptive
+  thinking shares the budget, and one turn came back with no text.
+
+**Verified after the move:** `python lab.py check` passes; notebooks 00,
+03, 05 and 06 run on Claude and Ollama, 08 on Claude, and every starter
+fails only at its unsolved exercises.
 
 ---
 
