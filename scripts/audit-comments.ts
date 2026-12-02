@@ -135,14 +135,19 @@ function auditNotebook(cells: Cell[]): string[] {
     if (!above || above.cell_type !== "markdown" || !text(above).trim()) {
       problems.push(`code cell ${i + 1} has no markdown cell above it`);
     }
-    // A Deno kernel quirk found in step 4: when a cell's last line is a
-    // comment, the cell's final console.log output is sometimes dropped,
-    // silently. Comments go above the code they explain.
-    const lastLine = text(cell).trimEnd().split("\n").at(-1)?.trim() ?? "";
-    if (lastLine.startsWith("//")) {
+    // A Deno kernel race found in step 4: it can report a cell finished
+    // before sending the cell's console output, and the client drops what
+    // arrives late. Silently, and only some of the time. labkit's flush()
+    // waits for delivery (labkit/inspect.ts has the measurements).
+    const source = text(cell);
+    const lastLine = source.trimEnd().split("\n").at(-1)?.trim() ?? "";
+    if (
+      /\bconsole\.(log|error|warn|table)\(/.test(source) &&
+      lastLine !== "await flush();"
+    ) {
       problems.push(
-        `code cell ${i + 1} ends with a comment line; the kernel can drop ` +
-          `its last output. Move the comment above the code.`,
+        `code cell ${i + 1} prints with console but does not end with ` +
+          "`await flush();` (the kernel can drop its last output)",
       );
     }
     if (isExercise(cell) && above?.cell_type === "markdown" && !goalOf(above)) {

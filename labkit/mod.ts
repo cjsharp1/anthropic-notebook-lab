@@ -17,7 +17,7 @@
 export { default as Anthropic } from "@anthropic-ai/sdk";
 export { client, modelFor, resetClients, SDK_VERSION } from "./client.ts";
 export { GuardError, type Provider } from "./providers.ts";
-export { show } from "./inspect.ts";
+export { flush, show } from "./inspect.ts";
 export { formatCost, summarizeUsage } from "./usage.ts";
 export { call, messageText, run, session } from "./trace.ts";
 export { stream } from "./stream.ts";

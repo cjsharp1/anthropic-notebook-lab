@@ -12,7 +12,7 @@ with what building notebooks 03, 05, 06 and 08 teaches.
 |---|---|---|
 | 1 | **Opening markdown** | Four bold headings: **Concept**, **What to watch for in the output**, **Provider support**, **What the exam cares about** (name the `DVF-n.n` skills). 400+ characters; the audit checks. |
 | 2 | Knobs markdown + **knobs cell** | One `const knobs = {...}` with `provider` first. The only cell a reader edits to change behavior. |
-| 3 | Setup markdown + **setup cell** | `import {...} from "../labkit/mod.ts"`, then print `SDK_VERSION`, provider and model. The print makes a silently failed import visible. |
+| 3 | Setup markdown + **setup cell** | `import {...} from "../labkit/mod.ts"` (including `flush`), then print `SDK_VERSION`, provider and model. The print makes a silently failed import visible. |
 | 4 | **Raw SDK cell** | The topic's call once with `client(provider)` and no labkit helper, so the reader sees what the helper wraps. |
 | 5 | **Helper cells** | The same and further calls through `call` / `stream` / `run`. |
 | 6 | **Exercise cells** | 2–5 per notebook, tagged (below). |
@@ -169,9 +169,12 @@ When a notebook adds or changes exercises, update its rows in
 - **Changed a labkit file and nothing changed.** The kernel caches
   modules. Restart it.
 - **Changed `.env`.** Run `resetClients()` or restart the kernel.
-- **Never end a code cell with a comment line.** The kernel can then
-  drop the cell's last `console.log` output, silently and only some of
-  the time. Put comments above the code. `audit-comments` checks.
+- **Lines printed with `console.log` go missing at the end of a cell.**
+  The kernel can report the cell finished before it has sent the cell's
+  console output, and the client drops what arrives late: silently, a
+  different amount each run. End every cell that prints with
+  `await flush();` (from labkit). `audit-comments` checks. labkit's HTML
+  output is not affected.
 - **A bare value at the end of a cell is echoed** even with a trailing
   semicolon. Assign it (`const totals = await session()`).
 - **Working directory.** The kernel runs in the notebook's folder, so

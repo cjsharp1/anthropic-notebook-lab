@@ -56,6 +56,22 @@ function jupyter(): JupyterApi | undefined {
   return kernelApi;
 }
 
+/**
+ * Waits for the kernel to deliver what this cell printed. End every cell that
+ * uses console.log with `await flush();`.
+ *
+ * Why (PLAN.md §11, step 4 decisions): the Deno kernel can report a cell as
+ * finished before it has sent that cell's console output, and Jupyter
+ * clients drop output that arrives after "finished". Measured with nbclient:
+ * a cell printing 30 lines delivered 5 to 13 of them; 400 long lines with a
+ * 20 ms wait, 172 to 339. With a 100 ms wait, every line arrived in every
+ * run. labkit's own HTML output is awaited and never affected; plain
+ * console.log at the end of a cell is.
+ */
+export async function flush(ms = 100): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 /** True when running inside the Deno Jupyter kernel. */
 export function inNotebook(): boolean {
   return jupyter() !== undefined;

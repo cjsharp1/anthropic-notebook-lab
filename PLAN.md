@@ -839,10 +839,16 @@ format (§4.6); no trainer issue needed.
   symptom is a Claude 400 would "pass" locally. Notebooks that support
   both providers use bugs with deterministic symptoms (03: dropped text;
   06: `isDone` checked against prepared messages).
-- **Kernel quirk: a cell ending in a comment line can lose its last
-  output.** Reproduced in isolation (4 of 4 lines printed without the
-  trailing comment, 3 of 4 with it). `audit-comments` now rejects code
-  cells whose last line is a comment.
+- **Kernel race: console output at the end of a cell can be lost.** The
+  Deno kernel can report a cell finished before sending its stdout, and
+  the client drops late lines. First misdiagnosed as "cells ending in a
+  comment" from a 4-line test; running notebook 06 on Claude disproved
+  it. Measured with nbclient: 30 lines printed, 5 to 13 delivered; with
+  a trailing wait of 100 ms, all delivered in every run (up to 400 lines
+  of 200 characters; 20 ms was not enough at that volume). Decision:
+  labkit `flush(ms = 100)`, every printing cell ends with
+  `await flush();`, enforced by `audit-comments`. Not verified whether VS
+  Code also drops the late lines; the fix is harmless either way.
 - **Ollama differences found while building:** `message_start` omits
   `stop_reason` (D7 table); its token counts hide the per-iteration
   input growth of an agent loop, so notebook 06 says to watch that on

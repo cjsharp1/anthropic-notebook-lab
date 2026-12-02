@@ -92,6 +92,15 @@ the totals (`{ calls, input, output, cacheWrite, cacheRead, cost,
 unpriced }`). Assign the result (`const totals = await session()`):
 the Deno kernel echoes a bare expression's value even with a semicolon.
 
+### `flush(ms = 100)` (inspect.ts)
+
+Waits for the kernel to deliver what the cell printed. **End every cell
+that uses `console.log` with `await flush();`** (the audit checks). The
+Deno kernel can report a cell finished before sending its console output,
+and the client then drops the late lines, silently and only some of the
+time. labkit's own HTML output is awaited and not affected. Measurements
+are in the function's comment and PLAN.md §11.
+
 ### `show(value, title?)` (inspect.ts)
 
 Renders any value as a collapsible JSON tree. Long strings (base64
