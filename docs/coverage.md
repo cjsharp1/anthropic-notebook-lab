@@ -1,0 +1,72 @@
+# CCDV-F coverage map
+
+Maps every skill in the official exam guide to the notebooks that teach
+it. It drives build order and study order: work on the highest-weight,
+least-covered rows first.
+
+- Source: *Claude Certified Developer – Foundations Exam Guide* v1.1,
+  effective 2026-12-07, linked from
+  https://anthropic-partners.skilljar.com/page/partner-certifications
+  (checked 2026-12-02).
+- Skill IDs (`DVF-n.n`) and trainer domain keys (`v1`–`v8`) match the
+  Anthropic Certification Trainer (`src/data/data-sim-objectives-dv.js`,
+  `src/data/data-exams.js`), so exported questions line up (PLAN.md §4.6).
+- Skill weight is the guide's domain weight split evenly across that
+  domain's skills. The guide does not weight individual skills, so treat
+  this as an estimate.
+- Status: `not started` → `worked` (worked notebook built) → `solved`
+  (solved from the starter) → `confident`. `deno task coverage` (step 3)
+  will read this table and print weighted progress.
+- Exercise IDs are added as notebooks are built.
+
+## Domains
+
+| Guide # | Domain | Weight | Trainer key | Skills |
+|---|---|---|---|---|
+| D1 | Agents and Workflows | 17% | v3 | 3 |
+| D2 | Applications and Integration | 20% | v1 | 4 |
+| D3 | Claude Code | 8% | v7 | 2 |
+| D4 | Eval, Testing, and Debugging | 10% | v8 | 2 |
+| D5 | Model Selection and Optimization | 12% | v2 | 3 |
+| D6 | Prompt and Context Engineering | 15% | v4 | 4 |
+| D7 | Security and Safety | 8% | v6 | 3 |
+| D8 | Tools and MCP | 10% | v5 | 3 |
+
+## Skills
+
+| Skill | Name | ≈Weight | Notebooks | Exercises | Status |
+|---|---|---|---|---|---|
+| DVF-1.1 | Architecture and Runtime Selection (workflow vs agent, orchestrator/subagents, self-hosted vs managed runtime) | 5.7% | 06, 14 | — | not started |
+| DVF-1.2 | Agent SDK Construction and Hooks | 5.7% | 14 | — | not started |
+| DVF-1.3 | Agent Pattern Diagnosis (from a trace) | 5.7% | 06, 14 | — | not started |
+| DVF-2.1 | Messages API Mechanics (structure, tools, streaming, vision, thinking, caching, structured output, stop reasons; realtime vs batch) | 5.0% | 01, 03, 04, 05, 07, 08, 09, 10 | — | not started |
+| DVF-2.2 | Application Boundary and Surface Behavior | 5.0% | 00, 07 | — | not started; partly study elsewhere (surfaces, cloud platforms) |
+| DVF-2.3 | Configuration and SDLC Integration (CLAUDE.md, settings.json, model pinning, prompt versioning, CI) | 5.0% | 02, 13 | — | not started; partly study elsewhere (overlaps D3, open question Q1) |
+| DVF-2.4 | Integration Resilience (stream events, error classes, Files API) | 5.0% | 03, 07, 11 | — | not started |
+| DVF-3.1 | Claude Code Operation | 4.0% | — | — | study elsewhere (PLAN.md §11 Q1): https://code.claude.com/docs |
+| DVF-3.2 | Claude Code Customization and Extension | 4.0% | — | — | study elsewhere (PLAN.md §11 Q1): https://code.claude.com/docs |
+| DVF-4.1 | Evaluation Design (golden sets, regression, calibrated LLM judges) | 5.0% | 13 | — | not started |
+| DVF-4.2 | Failure-Mode Diagnosis (integration vs model) | 5.0% | 13, 06, 04 | — | not started |
+| DVF-5.1 | Generation Mechanics and Model Options (tokens, context, non-determinism, adaptive thinking, effort) | 4.0% | 02, 09 | — | not started |
+| DVF-5.2 | Model Tier Selection and Release Planning | 4.0% | 02, 13 | — | not started |
+| DVF-5.3 | Cost Diagnosis and Optimization (cache breakpoints, batch, token budgets) | 4.0% | 08, 10 | — | not started |
+| DVF-6.1 | Context Management for Long-Running Sessions | 3.75% | 15, 06 | — | not started |
+| DVF-6.2 | Prompt Revision | 3.75% | 15, 13 | — | not started |
+| DVF-6.3 | Structured Output and Defensive Parsing | 3.75% | 04 | — | not started |
+| DVF-6.4 | Grounding and Source Citation | 3.75% | 07 | — | not started |
+| DVF-7.1 | Prompt Injection and Jailbreak Defense | 2.7% | 16 | — | not started |
+| DVF-7.2 | Deterministic Guardrails and Least Privilege | 2.7% | 16, 14 | — | not started |
+| DVF-7.3 | API Key and Credential Handling | 2.7% | 16, 00 | — | not started |
+| DVF-8.1 | Tool Design and Response Shaping | 3.3% | 05 | — | not started |
+| DVF-8.2 | MCP Server Development and Integration | 3.3% | 12 (+ anthropic-mcp-lab) | — | not started |
+| DVF-8.3 | Capability Mechanism Selection | 3.3% | 12 | — | not started |
+
+## Gaps
+
+- **D3 Claude Code (8%)**: no notebook. PLAN.md §1 rules out Claude Code
+  automation; question Q1 in PLAN.md §11 asks whether to add a headless
+  `claude -p` notebook. Until then, study it from the docs and the trainer.
+- **DVF-2.2 / DVF-2.3** are partly about deployment surfaces and repo
+  configuration, which notebooks only touch. The guide's "How to Prepare"
+  section names first-party API vs cloud-platform differences: study
+  elsewhere.
