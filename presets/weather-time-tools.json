@@ -1,0 +1,39 @@
+{
+  "$comment": "Two client tools for notebook 05: weather (fake data) and local time (real, from the timezone). Names and descriptions are written the way the tool-use docs recommend: what the tool does, what it returns, when to use it. The default question needs both tools, so Claude usually calls them in parallel. No model or max_tokens: the knobs cell supplies them.",
+  "tools": [
+    {
+      "name": "get_weather",
+      "description": "Get the current weather for one city: temperature in Celsius and a short description of conditions. Use it whenever the user asks about weather, temperature, rain or what to wear outside.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "description": "City name in English, e.g. \"Paris\""
+          }
+        },
+        "required": ["city"]
+      }
+    },
+    {
+      "name": "get_time",
+      "description": "Get the current local time in one IANA timezone, as HH:MM in 24-hour format. Use it whenever the user asks what time it is somewhere.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "timezone": {
+            "type": "string",
+            "description": "IANA timezone name, e.g. \"Asia/Tokyo\""
+          }
+        },
+        "required": ["timezone"]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": "What's the weather in Paris, and what time is it in Tokyo?"
+    }
+  ]
+}

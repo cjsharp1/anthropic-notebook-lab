@@ -3,8 +3,10 @@
 For Chris and for Claude Code. Read this, `docs/labkit.md` and
 `docs/presets.md` before writing or changing a notebook.
 
-Draft, steps 2–3 (2026-12-02). Written from notebook 00; step 4 finishes it
-with what building notebooks 03, 05, 06 and 08 teaches.
+Steps 2–4 (2026-12-02). Written from notebook 00 and revised after
+building 03, 05, 06 and 08. Those four are the best examples of each
+rule: 03 and 06 for both-provider notebooks, 05 for Claude-only cells in
+a both-provider notebook, 08 for a Claude-only notebook.
 
 ## Anatomy, in order
 
@@ -48,8 +50,14 @@ alongside this table.
   **both**, **Claude only**, or **both, with cells marked Claude only**.
 - Mark a Claude-only cell by starting its markdown with **Claude only.**
   and saying why in a few words ("Ollama ignores `tool_choice`").
-- Do not write a guard in the notebook: labkit's `checkRequest` already
-  refuses Claude-only fields on the local provider, with the reason.
+- In a both-provider notebook, a Claude-only cell checks
+  `knobs.provider` and **skips with a one-line explanation** on local.
+  Do not rely on labkit's guard there: its refusal is an error, and an
+  error stops "Run All" at that cell. (The guard still protects the
+  reader's own experiments.) Pattern: notebook 05.
+- A Claude-only notebook keeps the knob but defaults it:
+  `provider: "claude" as "claude" | "local", // Claude only: <why>`.
+  Pattern: notebook 08.
 - To show that Ollama ignores a field, send it with
   `{ allowUnsupported: true }` and say plainly that the result is about
   Ollama, not the API.
@@ -98,7 +106,24 @@ In the worked notebook those marker lines are just comments. Never edit
 when they are out of date.
 
 Good exercises: exam-relevant, one idea, fit in one cell, checkable from
-the output. Never exercises: setup, rendering, plumbing. Keep names and
+the output.
+
+- **A `fix` must show its symptom on every provider the cell runs on.**
+  Ollama accepts requests Claude rejects (malformed tool results, prefill),
+  so a bug whose only symptom is a Claude 400 looks fine locally. Either
+  pick a bug with a deterministic symptom (03's dropped text, 06's
+  `isDone` checked against prepared messages), or make the check cell
+  Claude only (05's `withNote`).
+- **A `predict` must have a stable answer.** If the answer depends on
+  server state, reset it: 08 salts its cached prompt per kernel session
+  so the first call is always a cache write. If it depends on model
+  choices, ask about the mechanism, not the model's wording.
+- **Check cells turn a stub into a visible failure**, not a crash:
+  catch the API error and print it, so the starter runs to the end and
+  the reader sees which exercise is unsolved (05's follow-up cell).
+- **Run the generated starter too**, on each provider, before
+  committing: unsolved exercises should fail visibly and nothing else
+  should break. Never exercises: setup, rendering, plumbing. Keep names and
 signatures stable: later cells must still run when the exercise cell is
 a stub (define the variable with a placeholder, not nothing).
 
@@ -150,6 +175,7 @@ When a notebook adds or changes exercises, update its rows in
 ## Checklist before commit
 
 - [ ] Fresh kernel, run all, on every provider the notebook supports.
+- [ ] Run the generated starter the same way (see "Good exercises").
 - [ ] `deno task starters` regenerated, `deno task
       check-starters` passes.
 - [ ] `deno task strip`.
@@ -181,6 +207,8 @@ When a notebook adds or changes exercises, update its rows in
   labkit imports are `../labkit/mod.ts`. labkit itself finds `.env`,
   `logs/` and `presets/` from its own location, so this never matters
   for them.
-- **Running a notebook headless** (how step 0 and step 2 tested):
-  `nbclient` with `kernel_name="deno"`, from a Python venv outside the
-  repo.
+- **Running a notebook headless** (how steps 0–4 tested): `nbclient`
+  with `kernel_name="deno"` and the notebook's folder as the working
+  directory, from a Python venv outside the repo. To test the other
+  provider, change the knobs cell's `provider` in memory before
+  executing; never commit the switched value.

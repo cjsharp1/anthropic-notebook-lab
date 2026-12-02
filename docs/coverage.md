@@ -38,8 +38,8 @@ least-covered rows first.
 |---|---|---|---|---|---|
 | DVF-1.1 | Architecture and Runtime Selection (workflow vs agent, orchestrator/subagents, self-hosted vs managed runtime) | 5.7% | 06, 14 | 06 decision 4 | not started |
 | DVF-1.2 | Agent SDK Construction and Hooks | 5.7% | 14 | — | not started |
-| DVF-1.3 | Agent Pattern Diagnosis (from a trace) | 5.7% | 06, 14 | 06-fix-is-done, 06-write-agent-loop, 06-predict-iterations | not started |
-| DVF-2.1 | Messages API Mechanics (structure, tools, streaming, vision, thinking, caching, structured output, stop reasons; realtime vs batch) | 5.0% | 01, 03, 04, 05, 07, 08, 09, 10 | 00-predict-max-tokens, 03-predict-stop-reason, 03-write-collect | not started |
+| DVF-1.3 | Agent Pattern Diagnosis (from a trace) | 5.7% | 06, 14 | 06-fix-is-done, 06-write-agent-loop, 06-predict-iterations | worked (06; 14 to come) |
+| DVF-2.1 | Messages API Mechanics (structure, tools, streaming, vision, thinking, caching, structured output, stop reasons; realtime vs batch) | 5.0% | 01, 03, 04, 05, 07, 08, 09, 10 | 00-predict-max-tokens, 03-predict-stop-reason, 03-write-collect, 05-predict-tool-choice, 08-predict-cache-reuse | not started |
 | DVF-2.2 | Application Boundary and Surface Behavior | 5.0% | 00, 07 | — | not started; partly study elsewhere (surfaces, cloud platforms) |
 | DVF-2.3 | Configuration and SDLC Integration (CLAUDE.md, settings.json, model pinning, prompt versioning, CI) | 5.0% | 02, 13, 17 | — | not started; CI is study elsewhere |
 | DVF-2.4 | Integration Resilience (stream events, error classes, Files API) | 5.0% | 03, 07, 11 | 03-fix-chunked | not started |
@@ -49,7 +49,7 @@ least-covered rows first.
 | DVF-4.2 | Failure-Mode Diagnosis (integration vs model) | 5.0% | 13, 06, 04 | — | not started |
 | DVF-5.1 | Generation Mechanics and Model Options (tokens, context, non-determinism, adaptive thinking, effort) | 4.0% | 02, 09 | — | not started |
 | DVF-5.2 | Model Tier Selection and Release Planning | 4.0% | 02, 13 | — | not started |
-| DVF-5.3 | Cost Diagnosis and Optimization (cache breakpoints, batch, token budgets) | 4.0% | 08, 10 | — | not started |
+| DVF-5.3 | Cost Diagnosis and Optimization (cache breakpoints, batch, token budgets) | 4.0% | 08, 10 | 08-fix-timestamp, 08-write-rolling-breakpoint | worked (caching in 08; batch in 10 to come) |
 | DVF-6.1 | Context Management for Long-Running Sessions | 3.75% | 15, 06 | — | not started |
 | DVF-6.2 | Prompt Revision | 3.75% | 15, 13 | — | not started |
 | DVF-6.3 | Structured Output and Defensive Parsing | 3.75% | 04 | — | not started |
@@ -57,7 +57,7 @@ least-covered rows first.
 | DVF-7.1 | Prompt Injection and Jailbreak Defense | 2.7% | 16 | — | not started |
 | DVF-7.2 | Deterministic Guardrails and Least Privilege | 2.7% | 16, 14, 17 | — | not started |
 | DVF-7.3 | API Key and Credential Handling | 2.7% | 16, 00 | — | not started |
-| DVF-8.1 | Tool Design and Response Shaping | 3.3% | 05, 06 | 06-write-run-tools | not started |
+| DVF-8.1 | Tool Design and Response Shaping | 3.3% | 05, 06 | 05-write-tool-results, 05-fix-with-note, 06-write-run-tools | worked |
 | DVF-8.2 | MCP Server Development and Integration | 3.3% | 12 (+ anthropic-mcp-lab) | — | not started |
 | DVF-8.3 | Capability Mechanism Selection | 3.3% | 12 | — | not started |
 

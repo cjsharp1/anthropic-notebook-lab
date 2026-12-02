@@ -5,11 +5,13 @@ exam: the Messages API worked through as code, one notebook per topic,
 with every request, response, token count and cost rendered right under
 the cell that caused it.
 
-Status: **step 4 half done (2026-12-02).** Steps 0–3 are complete.
-Notebooks 03 (streaming) and 06 (agent loop) are built, with starters,
-and verified on Ollama. **Waiting on a key in `.env`** for: notebook 00,
-03 and 06 runs on Claude; notebook 05 (tool use, `tool_choice` cells are
-Claude only); notebook 08 (prompt caching, Claude only).
+Status: **step 4 done (2026-12-02): the minimum useful lab.** Steps
+0–4 are complete. Notebooks 00, 03, 05, 06 and 08 are built with
+starters and verified on every provider they support (Claude and
+Ollama; 08 Claude only), worked and starter versions both. Authoring
+docs revised from building them. **Chris can study from here.** Next:
+step 5, remaining notebooks in coverage order: 04, 15, 11, 14, 17, 13,
+09, 01, 02, 07, 10, 12, 16, 99.
 
 Conventions in this document:
 
@@ -853,6 +855,29 @@ format (§4.6); no trainer issue needed.
   `stop_reason` (D7 table); its token counts hide the per-iteration
   input growth of an agent loop, so notebook 06 says to watch that on
   Claude.
+
+- **Claude-only cells skip instead of erroring** in both-provider
+  notebooks, because an error stops "Run All" (authoring guide).
+- **Claude facts checked live while building 05 and 08**
+  (`claude-haiku-5-5`, 2026-12-02): `tool_choice` `any` / named force a
+  call with no thinking block; `none` can return empty content; text
+  before `tool_result` blocks and a missing result are 400s ("`tool_use`
+  ids were found without `tool_result` blocks immediately after"), text
+  after them is fine, and results split over two consecutive user
+  messages are accepted (merged). Caching: a 3,300-token system prompt
+  writes once then reads; a 350-token one (below 512) silently never
+  caches; a one-character change before the breakpoint rewrites the
+  whole prefix; `ttl: "1h"` is reported in
+  `usage.cache_creation.ephemeral_1h_input_tokens`; top-level automatic
+  caching moves the breakpoint forward each turn.
+- **Ollama's `tool_choice: any` "works" with llama3.2** only because
+  that model calls a tool whenever one is offered; `none` is the mode
+  that shows Ollama ignoring the parameter, so notebook 05 demonstrates
+  that one.
+- **Step 4 spend on Claude:** $0.0050 across 55 calls logged through
+  labkit (every notebook and starter run, Haiku 5.5). Raw-SDK cells and
+  the fact-checking probes are not logged; estimated at a few tenths of
+  a cent more.
 
 ### Questions answered (2026-12-02)
 
