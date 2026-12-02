@@ -16,9 +16,10 @@ this file: read them first, every time.
 
 Then:
 
-- **New topic:** start from `deno task new <name>` (once step 3 builds it;
-  until then, copy the structure of `notebooks/00-setup.ipynb`). Check
-  the topic's row in PLAN.md §4 and its skills in `docs/coverage.md`.
+- **New topic:** start from `deno task new <NN>-<name>` (the number from
+  PLAN.md §4). Check the topic's row in PLAN.md §4 and its skills in
+  `docs/coverage.md`.
+- **After changing an exercise cell:** `deno task starters`.
 - **Edit worked notebooks only.** `starters/` is generated.
 - **Verify API facts** against PLAN.md §11 and the official docs before
   writing them into a notebook; anything newer than §11 gets a source URL.

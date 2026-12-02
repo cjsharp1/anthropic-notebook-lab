@@ -28,6 +28,7 @@
 
 import { walk } from "@std/fs";
 import { basename } from "@std/path";
+import { type Cell, cellText as text, goalOf, isExercise } from "./notebook.ts";
 
 /**
  * Minimum prose in a .ts header. Below this you get a label
@@ -105,16 +106,6 @@ function auditHeader(path: string, source: string): string | null {
 // 2. Notebooks
 // ---------------------------------------------------------------------------
 
-interface Cell {
-  cell_type: string;
-  source: string | string[];
-}
-
-/** A cell's source as one string; .ipynb stores it as a list of lines. */
-function text(cell: Cell): string {
-  return Array.isArray(cell.source) ? cell.source.join("") : cell.source;
-}
-
 /** Checks one notebook. Returns every problem found. */
 function auditNotebook(cells: Cell[]): string[] {
   const problems: string[] = [];
@@ -143,6 +134,14 @@ function auditNotebook(cells: Cell[]): string[] {
     const above = cells[i - 1];
     if (!above || above.cell_type !== "markdown" || !text(above).trim()) {
       problems.push(`code cell ${i + 1} has no markdown cell above it`);
+    } else if (isExercise(cell) && !goalOf(above)) {
+      // make-starters copies this goal into the starter's TODO line, and
+      // fails without it; catching it here names the cell earlier.
+      problems.push(
+        `exercise in cell ${
+          i + 1
+        } has no "**Goal:**" line in the markdown above it`,
+      );
     }
   });
 

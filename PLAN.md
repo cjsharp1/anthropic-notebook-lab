@@ -5,12 +5,12 @@ exam: the Messages API worked through as code, one notebook per topic,
 with every request, response, token count and cost rendered right under
 the cell that caused it.
 
-Status: **step 2 done on the local provider (2026-12-02).** Steps 0
-and 1 are complete (facts in §11, skeleton in place). `labkit/` and
-notebook 00 work in the Deno kernel against Ollama; the authoring docs
-and the notebook-author skill exist as drafts. **Waiting on:** a key in
-`.env`, so notebook 00 can be run on Claude (the last check in step 2).
-Next: step 3 (template, `new-topic`, starters, coverage).
+Status: **step 3 done (2026-12-02).** Steps 0–2 are complete except one
+check: notebook 00 has run on Ollama but not yet on Claude, **waiting on
+a key in `.env`**. Tooling is in place: `templates/topic.ipynb`,
+`deno task new`, `starters` / `check-starters`, `coverage`. Next: step 4
+(notebooks 03, 05, 06, 08); 05 and 08 need the key for their Claude-only
+cells.
 
 Conventions in this document:
 
@@ -805,6 +805,33 @@ format (§4.6); no trainer issue needed.
 - **Notebooks are authored with a scratch nbformat script** outside
   the repo, until step 3's template and `new-topic` exist; the committed
   `.ipynb` is the source of truth and is edited normally from then on.
+
+### Step 3 decisions (2026-12-02)
+
+- **Starter markers.** §4.1 said starters keep "any function signature
+  the rest of the notebook depends on" without saying how a script finds
+  it. Decision: per-line markers in the worked cell. `// @keep` lines
+  stay; `// @starter <code>` lines appear only in the starter; other
+  lines are the answer and are dropped. One rule covers all three
+  exercise types: a `fix` cell keeps its broken code in `@starter`
+  lines, a `predict` cell its placeholder. Why: explicit and visible in
+  the worked cell, no parsing of TypeScript.
+- **Goal format.** The markdown above an exercise has `**Goal:**` and
+  `**Hint:**` lines. The goal becomes the starter's
+  `// TODO (<type>): <goal>`. Both `audit-comments` and `make-starters`
+  enforce it.
+- **Starters are committed**, and `check-starters` is part of
+  `deno task check`, so a changed exercise without regenerated starters
+  fails the gate (§8).
+- **`deno task new` takes `NN-name` or `name`.** The planned topics have
+  fixed numbers (§4) and are built out of order, so "next free number"
+  alone would misnumber them.
+- **Coverage credit:** not started 0, worked 1/3, solved 2/3,
+  confident 1, weighted by each skill's share of its domain's weight.
+  "Study elsewhere" rows are reported separately.
+- **`scripts/notebook.ts`** holds the .ipynb read/write format shared
+  by the scripts (Jupyter's one-space indent, list-of-lines sources), so
+  regenerating never reformats a file.
 
 ### Questions answered (2026-12-02)
 

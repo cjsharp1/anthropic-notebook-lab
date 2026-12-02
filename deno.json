@@ -15,9 +15,13 @@
     "strip-check": "deno run --allow-read=. scripts/strip-outputs.ts --check",
     "lint": "deno lint scripts/ labkit/ && deno fmt --check scripts/ labkit/ deno.json",
     "hooks": "git config core.hooksPath .githooks",
+    "new": "deno run --allow-read=. --allow-write=notebooks scripts/new-topic.ts",
+    "starters": "deno run --allow-read=. --allow-write=starters scripts/make-starters.ts",
+    "check-starters": "deno run --allow-read=. scripts/make-starters.ts --check",
+    "coverage": "deno run --allow-read=docs scripts/coverage.ts",
 
     // The end-of-step gate from PLAN.md §7, as one command.
-    "check": "deno task typecheck && deno task lint && deno task audit-comments && deno task strip-check"
+    "check": "deno task typecheck && deno task lint && deno task audit-comments && deno task strip-check && deno task check-starters"
   },
 
   // Versions are pinned exactly. Deno 2.9 also refuses any package

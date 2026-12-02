@@ -3,9 +3,8 @@
 For Chris and for Claude Code. Read this, `docs/labkit.md` and
 `docs/presets.md` before writing or changing a notebook.
 
-Draft, step 2 (2026-12-02). Written from notebook 00; step 4 finishes it
-with what building notebooks 03, 05, 06 and 08 teaches. Sections marked
-*(step 3)* describe tooling that does not exist yet.
+Draft, steps 2–3 (2026-12-02). Written from notebook 00; step 4 finishes it
+with what building notebooks 03, 05, 06 and 08 teaches.
 
 ## Anatomy, in order
 
@@ -65,15 +64,38 @@ alongside this table.
 Tag a cell in its metadata: `"tags": ["exercise", "<type>"]`. In VS Code:
 the cell's `...` menu → Add Cell Tag.
 
-| Type | The worked notebook shows | The starter shows *(step 3)* |
+| Type | The worked notebook shows | The starter shows |
 |---|---|---|
-| `write` (default) | the solution | `// TODO: <goal>` plus any signature later cells need |
-| `predict` | a filled-in prediction | the prediction left as `"TODO"`; the next cell prints prediction vs. actual |
-| `fix` | the fixed code, with a comment naming the bug | the broken code |
+| `write` (default) | the solution | `// TODO (write): <goal>` plus the `@keep` / `@starter` lines |
+| `predict` | a filled-in prediction | a placeholder prediction (an `@starter` line); the next cell prints prediction vs. actual |
+| `fix` | the fixed code, with a comment naming the bug | the broken code (as `@starter` lines) |
 
-Above every exercise cell, a markdown cell with **the goal** in one
-sentence and **a one-line hint**. The starter generator copies the goal
-into the TODO, so write it as an instruction.
+Directly above every exercise cell, a markdown cell with these two lines
+(the audit and `make-starters` both check for the goal):
+
+```markdown
+**Goal:** One sentence, written as an instruction. Copied into the starter's TODO.
+
+**Hint:** One line.
+```
+
+**What the starter keeps.** `deno task starters` rebuilds each exercise
+cell from three kinds of line in the worked cell:
+
+| Line in the worked cell | In the starter |
+|---|---|
+| plain code | removed (it is the answer) |
+| ends with `// @keep` | kept, marker removed: signatures and variables later cells use |
+| starts with `// @starter <code>` | becomes `<code>`: placeholders, and a `fix` exercise's broken code |
+
+```ts
+// @starter const prediction = "TODO: your predicted stop_reason";
+const prediction = "max_tokens"; // cut off after 5 tokens
+```
+
+In the worked notebook those marker lines are just comments. Never edit
+`starters/`; `deno task check-starters` (part of `deno task check`) fails
+when they are out of date.
 
 Good exercises: exam-relevant, one idea, fit in one cell, checkable from
 the output. Never exercises: setup, rendering, plumbing. Keep names and
@@ -128,7 +150,7 @@ in step 4)*) and status.
 ## Checklist before commit
 
 - [ ] Fresh kernel, run all, on every provider the notebook supports.
-- [ ] *(step 3)* `deno task starters` regenerated, `deno task
+- [ ] `deno task starters` regenerated, `deno task
       check-starters` passes.
 - [ ] `deno task strip`.
 - [ ] `deno task check` (typecheck, lint, audit, strip-check) passes.
