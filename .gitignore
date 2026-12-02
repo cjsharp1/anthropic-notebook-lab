@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------------------
+# Files that must never reach version control.
+#
+# The important line here is .env: it holds a real API key. A key committed to
+# a repository is a leaked key, even if you delete it in a later commit, because
+# the old commit still contains it. .env.example is committed instead: same
+# shape, no secret.
+# ---------------------------------------------------------------------------
+
+# Secrets: never commit these
+.env
+.env.local
+
+# Every API call the lab makes is appended here, with response text and costs.
+# Personal activity, not source.
+logs/
+
+# Draft trainer questions from `deno task export-questions`. Reviewed by hand
+# before they go into the trainer, so the drafts never live here.
+exports/
+
+# Jupyter's autosave copies. Outputs are stripped before commit (PLAN.md §8);
+# checkpoints would bring them back.
+.ipynb_checkpoints/
+
+# Your working copies of starter notebooks. Kept out so that regenerating
+# starters/ never collides with your own solutions (PLAN.md §4.1).
+*.mine.ipynb
+
+# Claude Code
+#
+# CLAUDE.md and .claude/skills/ ARE committed: they are project guidance.
+# Everything else under .claude/ is per-developer session state.
+.claude/*
+!.claude/skills/
+
+# Editor and OS clutter
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs from tools
+*.log

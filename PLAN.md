@@ -6,9 +6,9 @@ with every request, response, token count and cost rendered right under
 the cell that caused it.
 
 Status: **step 0 done (2026-12-02).** Facts verified and recorded in
-§11; §2, §4, §6 and §7 corrected to match. No lab code yet. Next:
-step 1 (repo skeleton), after the open questions at the end of §11 are
-answered.
+§11; §2, §4, §6 and §7 corrected to match; open questions answered.
+`.gitignore`, `.env.example` and a local `.env` exist. No lab code
+yet. Next: the rest of step 1 (repo skeleton).
 
 Conventions in this document:
 
@@ -64,9 +64,10 @@ along.
   the front end.
 - No hosting. Runs locally only.
 - No Python. TypeScript only, matching the other labs (see §2).
-- No Claude Code automation notebooks. (The Claude Agent SDK *is* in
-  scope: practice courses describe the exam as covering it, see
-  notebook 14.)
+- No Claude Code automation beyond what the exam tests. Notebook 17
+  drives Claude Code headless (`claude -p`) to teach D3 (8%); building
+  Claude Code workflows or plugins for their own sake stays out. The
+  Claude Agent SDK is in scope (notebook 14).
 - No duplication of `anthropic-chat-lab`'s orchestration patterns or
   `anthropic-mcp-lab`'s server work; notebooks link to those repos where
   the topic is better shown there.
@@ -237,8 +238,7 @@ exam cares about" note.
 
 The guide is broader than the Messages API: Claude Code (8%) and
 Security (8%) are whole domains, and prompt/context engineering is 15%.
-Notebooks 15 and 16 were added for that; Claude Code is "study
-elsewhere" for now (open question Q1 in §11).
+Notebooks 15, 16 and 17 were added for that (§11 Q1).
 
 | # | Notebook | Covers | Domains | Provider |
 |---|---|---|---|---|
@@ -259,7 +259,25 @@ elsewhere" for now (open question Q1 in §11).
 | 14 | agent-sdk | `@anthropic-ai/claude-agent-sdk` `query()`, hooks for deterministic actions, subagents, vs. the loop in 06; self-hosted vs Managed Agents | D1, D7 | Claude only |
 | 15 | context-engineering | prompt revision, system vs user placement, few-shot, compaction, tool-output pruning, when to start fresh | D6 | both |
 | 16 | security | prompt injection with layered defenses, hooks/least privilege, key handling (server-side proxy); links to local-prompt-injection-lab | D7 | both |
+| 17 | claude-code-headless | `claude -p` from cells with `--output-format json` / `stream-json`; CLAUDE.md hierarchy and precedence shown with throwaway project dirs; `settings.json` and permission modes (`--permission-mode`, `--allowedTools`); a hook that blocks a command; choosing among Skill, plugin, rules file, hook, subagent, slash command | D3, D2, D7 | Claude Code only (uses the reader's Claude Code login, not `ANTHROPIC_API_KEY`) |
 | 99 | scratch | blank knobs cell + every preset, for free play | — | both |
+
+Notebook 17 notes:
+
+- Every run happens in a fresh temp directory the cell creates, with its
+  own `CLAUDE.md` and `.claude/settings.json`, so it never reads or edits
+  this repo or the reader's real config. The cell prints the directory
+  tree before each run so the precedence lesson is visible.
+- It runs the CLI through `Deno.Command`, and `labkit` renders the JSON
+  result (`result`, `total_cost_usd`, `num_turns`, `session_id`) and the
+  `stream-json` events with the same inspector as API calls.
+- Claude Code reads the shell's own auth and base URL, unlike the
+  Claude provider; the notebook explains that difference.
+- Default to read-only tools and `--max-turns` 3; any cell that lets
+  Claude Code write files does so only inside its temp directory.
+- **Verify** at the start of the build: the installed CLI's current flags
+  (`--output-format`, `--permission-mode`, `--max-turns`, `--settings`,
+  `--setting-sources`) and its JSON result shape.
 
 Every notebook also ends with a **"Which would you choose"** section
 (§4.4) and includes the exercise types in §4.5.
@@ -512,8 +530,8 @@ notebook prints an estimated cost and requires the reader to flip a
    these taught. **Chris starts studying here** while the rest is built.
    Step 0 kept these four: they cover the three heaviest domains (D2
    20%, D1 17%, D5 12%) plus D8.
-5. Remaining notebooks in coverage-map order: 04, 15, 11, 14, 13, 09,
-   01, 02, 07, 10, 12, 16, 99 (weight of the domains each serves, then
+5. Remaining notebooks in coverage-map order: 04, 15, 11, 14, 17, 13,
+   09, 01, 02, 07, 10, 12, 16, 99 (weight of the domains each serves, then
    how much the exam's skills lean on it). Every notebook is built from the docs; any rule the docs
    lack is added to them in the same step.
 6. `export-questions`; first export reviewed by hand.
@@ -732,18 +750,18 @@ default.
 field already renders code as plain text. Decision: export to that
 format (§4.6); no trainer issue needed.
 
-### Open questions for Chris
+### Questions answered (2026-12-02)
 
-- **Q1. Claude Code (D3, 8%).** §1 rules out Claude Code automation
-  notebooks. The guide tests CLAUDE.md precedence, settings and
-  permission modes, headless mode, and choosing among Skill, plugin,
-  hook, subagent and slash command. Keep it "study elsewhere" (the
-  trainer plus docs), or add a notebook 17 driving `claude -p`
-  headless from cells?
-- **Q2. Key for the Claude provider.** The spike read
-  `anthropic-chat-lab/.env` in place. Copy that key into this repo's
-  own `.env`, or create a separate key for this lab so its spend shows
-  up on its own?
+- **Q1. Claude Code (D3, 8%).** Decision: add notebook 17
+  (`claude-code-headless`, §4), driving `claude -p` from cells in
+  throwaway temp directories. §1's non-goal narrowed to match. Why: D3
+  is 8% of the exam and nothing else in the lab covers it. Installed
+  CLI at decision time: Claude Code 2.1.334.
+- **Q2. Key for the Claude provider.** Decision: this lab gets its own
+  `.env` (created from `.env.example`, git-ignored), and Chris adds a
+  key by hand. Nothing reads `anthropic-chat-lab/.env` any more. Why:
+  the lab's spend shows separately, and no repo depends on another
+  repo's secrets.
 
 ---
 
