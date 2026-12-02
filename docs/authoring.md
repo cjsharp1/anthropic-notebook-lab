@@ -169,6 +169,9 @@ When a notebook adds or changes exercises, update its rows in
 - **Changed a labkit file and nothing changed.** The kernel caches
   modules. Restart it.
 - **Changed `.env`.** Run `resetClients()` or restart the kernel.
+- **Never end a code cell with a comment line.** The kernel can then
+  drop the cell's last `console.log` output, silently and only some of
+  the time. Put comments above the code. `audit-comments` checks.
 - **A bare value at the end of a cell is echoed** even with a trailing
   semicolon. Assign it (`const totals = await session()`).
 - **Working directory.** The kernel runs in the notebook's folder, so

@@ -134,7 +134,18 @@ function auditNotebook(cells: Cell[]): string[] {
     const above = cells[i - 1];
     if (!above || above.cell_type !== "markdown" || !text(above).trim()) {
       problems.push(`code cell ${i + 1} has no markdown cell above it`);
-    } else if (isExercise(cell) && !goalOf(above)) {
+    }
+    // A Deno kernel quirk found in step 4: when a cell's last line is a
+    // comment, the cell's final console.log output is sometimes dropped,
+    // silently. Comments go above the code they explain.
+    const lastLine = text(cell).trimEnd().split("\n").at(-1)?.trim() ?? "";
+    if (lastLine.startsWith("//")) {
+      problems.push(
+        `code cell ${i + 1} ends with a comment line; the kernel can drop ` +
+          `its last output. Move the comment above the code.`,
+      );
+    }
+    if (isExercise(cell) && above?.cell_type === "markdown" && !goalOf(above)) {
       // make-starters copies this goal into the starter's TODO line, and
       // fails without it; catching it here names the cell earlier.
       problems.push(

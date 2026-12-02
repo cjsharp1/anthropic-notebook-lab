@@ -5,12 +5,11 @@ exam: the Messages API worked through as code, one notebook per topic,
 with every request, response, token count and cost rendered right under
 the cell that caused it.
 
-Status: **step 3 done (2026-12-02).** Steps 0–2 are complete except one
-check: notebook 00 has run on Ollama but not yet on Claude, **waiting on
-a key in `.env`**. Tooling is in place: `templates/topic.ipynb`,
-`deno task new`, `starters` / `check-starters`, `coverage`. Next: step 4
-(notebooks 03, 05, 06, 08); 05 and 08 need the key for their Claude-only
-cells.
+Status: **step 4 half done (2026-12-02).** Steps 0–3 are complete.
+Notebooks 03 (streaming) and 06 (agent loop) are built, with starters,
+and verified on Ollama. **Waiting on a key in `.env`** for: notebook 00,
+03 and 06 runs on Claude; notebook 05 (tool use, `tool_choice` cells are
+Claude only); notebook 08 (prompt caching, Claude only).
 
 Conventions in this document:
 
@@ -832,6 +831,22 @@ format (§4.6); no trainer issue needed.
 - **`scripts/notebook.ts`** holds the .ipynb read/write format shared
   by the scripts (Jupyter's one-space indent, list-of-lines sources), so
   regenerating never reformats a file.
+
+### Step 4 decisions so far (2026-12-02)
+
+- **Fix exercises must not depend on API validation.** Ollama accepts
+  malformed tool conversations that Claude rejects, so a `fix` whose
+  symptom is a Claude 400 would "pass" locally. Notebooks that support
+  both providers use bugs with deterministic symptoms (03: dropped text;
+  06: `isDone` checked against prepared messages).
+- **Kernel quirk: a cell ending in a comment line can lose its last
+  output.** Reproduced in isolation (4 of 4 lines printed without the
+  trailing comment, 3 of 4 with it). `audit-comments` now rejects code
+  cells whose last line is a comment.
+- **Ollama differences found while building:** `message_start` omits
+  `stop_reason` (D7 table); its token counts hide the per-iteration
+  input growth of an agent loop, so notebook 06 says to watch that on
+  Claude.
 
 ### Questions answered (2026-12-02)
 
