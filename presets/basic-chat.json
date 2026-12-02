@@ -1,0 +1,7 @@
+{
+  "$comment": "The smallest useful request: a short system prompt and one user turn. No model or max_tokens, so the knobs cell supplies them for whichever provider it uses. See docs/presets.md.",
+  "system": "You are a concise assistant. Answer in one or two sentences.",
+  "messages": [
+    { "role": "user", "content": "What is the Messages API, in one sentence?" }
+  ]
+}

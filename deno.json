@@ -10,10 +10,10 @@
   "tasks": {
     "check-env": "deno run --allow-read=.env --allow-env=ANTHROPIC_BASE_URL scripts/check-env.ts",
     "audit-comments": "deno run --allow-read=. scripts/audit-comments.ts",
-    "typecheck": "deno check scripts/",
+    "typecheck": "deno check scripts/ labkit/",
     "strip": "deno run --allow-read=. --allow-write=notebooks,starters,templates scripts/strip-outputs.ts",
     "strip-check": "deno run --allow-read=. scripts/strip-outputs.ts --check",
-    "lint": "deno lint scripts/ && deno fmt --check scripts/ deno.json",
+    "lint": "deno lint scripts/ labkit/ && deno fmt --check scripts/ labkit/ deno.json",
     "hooks": "git config core.hooksPath .githooks",
 
     // The end-of-step gate from PLAN.md §7, as one command.
@@ -27,6 +27,7 @@
   // PLAN.md §11 D3.
   "imports": {
     "@anthropic-ai/sdk": "npm:@anthropic-ai/sdk@1.15.0",
+    "@anthropic-ai/sdk/": "npm:/@anthropic-ai/sdk@1.15.0/",
     "@std/dotenv": "jsr:@std/dotenv@0.225.8",
     "@std/fs": "jsr:@std/fs@1.0.24",
     "@std/path": "jsr:@std/path@1.1.6"

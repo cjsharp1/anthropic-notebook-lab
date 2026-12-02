@@ -5,11 +5,12 @@ exam: the Messages API worked through as code, one notebook per topic,
 with every request, response, token count and cost rendered right under
 the cell that caused it.
 
-Status: **step 1 done (2026-12-02).** Step 0 facts are in §11, and
-§2, §4, §6 and §7 are corrected to match. The repo skeleton is in place
-(`deno.json`, `.env.example`, `.gitignore`, LICENSE, `check-env`,
-`strip-outputs`, `audit-comments`, pre-commit hook). Next: step 2
-(`labkit/` and notebook 00).
+Status: **step 2 done on the local provider (2026-12-02).** Steps 0
+and 1 are complete (facts in §11, skeleton in place). `labkit/` and
+notebook 00 work in the Deno kernel against Ollama; the authoring docs
+and the notebook-author skill exist as drafts. **Waiting on:** a key in
+`.env`, so notebook 00 can be run on Claude (the last check in step 2).
+Next: step 3 (template, `new-topic`, starters, coverage).
 
 Conventions in this document:
 
@@ -775,6 +776,35 @@ format (§4.6); no trainer issue needed.
   `ANTHROPIC_BASE_URL` (§11 D3).
 - **`deno.lock` is committed**, so a clone resolves the exact same
   package contents.
+
+### Step 2 decisions (2026-12-02)
+
+- **`labkit/mod.ts`** added (not in §3.1): the single import for
+  notebooks, Deno's convention for a folder entry point. It also
+  re-exports the SDK, so notebooks never repeat the pinned version.
+- **`provider` is a required option on every `call`/`stream`**, not
+  module state set once. Why: every cell then says where it went, and
+  the knobs cell stays the single source (`{ provider: knobs.provider }`).
+- **The guard runs only on the local provider.** On Claude, the API's
+  own 400 is the lesson and labkit shows it as it arrives. On local, it
+  refuses both Ollama no-ops and requests Claude would reject (§2).
+  `allowUnsupported: true` sends anyway, for demonstrations.
+- **Unknown models are "unpriced", not $0.00 and not a fallback
+  price.** chat-lab fell back to Opus rates; a made-up number is worse
+  for learning than an honest gap.
+- **Costs below a cent show six decimals** (`$0.000009`): a Haiku call
+  is millionths of a dollar, and chat-lab's four decimals show $0.0000.
+- **Outside the kernel, labkit prints plain text** instead of HTML, so
+  it can be exercised from a script. Trap found: reading `Deno.jupyter`
+  outside the kernel throws rather than returning undefined.
+- **Deno kernel echoes a trailing expression even with a semicolon.**
+  Cells assign results they do not want echoed.
+- **Tiebreakers use the trainer's names** (`data-tiebreakers.js`), not
+  the ad hoc vocabulary in §4.4, so exported questions need no mapping.
+  §4.4's examples ("least work", "signal vs. noise") are superseded.
+- **Notebooks are authored with a scratch nbformat script** outside
+  the repo, until step 3's template and `new-topic` exist; the committed
+  `.ipynb` is the source of truth and is edited normally from then on.
 
 ### Questions answered (2026-12-02)
 
