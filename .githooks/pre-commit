@@ -1,0 +1,21 @@
+#!/bin/sh
+# pre-commit — refuses a commit while any notebook still has outputs.
+#
+# Notebook outputs in this lab are API requests, responses and costs, and a
+# careless cell could print a secret. Once committed, deleting it later does
+# not remove it from history, so the check runs before the commit, not after.
+# PLAN.md §8.
+#
+# Install once per clone:  deno task hooks
+#
+# It checks the working tree, so run `deno task strip` and re-stage the
+# notebooks if it fails. It changes nothing itself: silently rewriting files
+# mid-commit would commit something you never looked at.
+
+if ! command -v deno >/dev/null 2>&1; then
+  echo "pre-commit: deno not found on PATH; cannot check notebook outputs." >&2
+  echo "Install Deno, or commit with a shell that has it on PATH." >&2
+  exit 1
+fi
+
+exec deno task --quiet strip-check

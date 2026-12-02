@@ -5,10 +5,11 @@ exam: the Messages API worked through as code, one notebook per topic,
 with every request, response, token count and cost rendered right under
 the cell that caused it.
 
-Status: **step 0 done (2026-12-02).** Facts verified and recorded in
-§11; §2, §4, §6 and §7 corrected to match; open questions answered.
-`.gitignore`, `.env.example` and a local `.env` exist. No lab code
-yet. Next: the rest of step 1 (repo skeleton).
+Status: **step 1 done (2026-12-02).** Step 0 facts are in §11, and
+§2, §4, §6 and §7 are corrected to match. The repo skeleton is in place
+(`deno.json`, `.env.example`, `.gitignore`, LICENSE, `check-env`,
+`strip-outputs`, `audit-comments`, pre-commit hook). Next: step 2
+(`labkit/` and notebook 00).
 
 Conventions in this document:
 
@@ -749,6 +750,31 @@ default.
 (domains `v1`–`v8`, skills `DVF-n.n`). The Simulation bank's `exhibit`
 field already renders code as plain text. Decision: export to that
 format (§4.6); no trainer issue needed.
+
+### Step 1 decisions (2026-12-02)
+
+- **Narrow permissions per task.** Each `deno.json` task grants only
+  what it needs (`check-env`: read `.env`, one env var; `strip`: write
+  to the notebook folders only). Why: Deno's permission model enforces
+  the "inspects .env only" rule that chat-lab could only promise.
+- **Pre-commit hook in `.githooks/`**, installed with `deno task hooks`
+  (`core.hooksPath`). It runs `strip-check` and fails; it never rewrites
+  files mid-commit. Why: §8 says strip before every commit, and a rule
+  enforced by memory is the one that leaks a secret.
+- **`deno task check`** runs typecheck, lint + fmt check, audit and
+  strip-check: the end-of-step gate in §7 as one command. `lint` was
+  added to the gate (not in the original plan) because it is free and
+  caught an unused parameter on its first run.
+- **`audit-comments` covers all three rules now**: `.ts` headers,
+  notebook opening cell (400+ chars, no template TODOs) plus a markdown
+  cell above every code cell, and labkit exports named in
+  `docs/labkit.md`. Only `notebooks/` is audited: starters are
+  generated, templates are unfinished by design.
+- **`check-env` prints no part of the key** beyond the public `sk-ant-`
+  prefix (chat-lab showed 8 characters), and notes a shell-level
+  `ANTHROPIC_BASE_URL` (§11 D3).
+- **`deno.lock` is committed**, so a clone resolves the exact same
+  package contents.
 
 ### Questions answered (2026-12-02)
 
