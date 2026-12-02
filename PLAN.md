@@ -729,7 +729,7 @@ https://code.claude.com/docs/en/agent-sdk/typescript
 
 | Field / feature | Ollama behavior |
 |---|---|
-| streaming events | identical sequence to Claude |
+| streaming events | identical sequence to Claude, except `message_start` omits `stop_reason` (Claude sends `null`); found building notebook 03 |
 | tools (auto) | works on both models |
 | `tool_choice` any / tool / none | silently ignored |
 | `stop_sequences` | stops, but reports `end_turn` (llama); qwen's thinking ignored it |

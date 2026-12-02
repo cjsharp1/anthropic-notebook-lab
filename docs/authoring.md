@@ -135,8 +135,8 @@ written as:
 ## Coverage
 
 When a notebook adds or changes exercises, update its rows in
-`docs/coverage.md`: exercise IDs (`NN-cell-name`, *(convention to settle
-in step 4)*) and status.
+`docs/coverage.md`: exercise IDs (`NN-<type>-<short-name>`, e.g.
+`03-fix-chunked`) and status.
 
 ## Writing style
 
