@@ -1007,6 +1007,15 @@ format (§4.6); no trainer issue needed.
   368 tokens on Haiku, Sonnet and Opus 5.5. The same short answer cost
   $0.00005 / $0.0010 / $0.0024 on the three tiers (about 45x). Four
   identical requests gave three different answers on Claude.
+- **Notebook 07 (vision, documents, files), facts checked live:** a
+  240x160 PNG cost about 90 input tokens on Haiku 5.5; qwen3.5:4b read the
+  same chart correctly. A two-page, 75-word PDF counted 3,313 tokens vs
+  143 for the same text (about 23x). PDF citations come back as
+  `page_location` with page numbers and `cited_text`. The Files API is in
+  the stable SDK namespace (`client.files.upload/delete`); a document
+  block with `{"type": "file", "file_id": ...}` worked on plain
+  `messages.create`. Fixtures `data/bars.png` and `data/store-policy.pdf`
+  are generated without dependencies (a one-off script in `.scratch/`).
 - **Generated notebooks declare nbformat 4.4**, which does not require
   cell ids, so rebuilding a notebook does not churn ids in the diff.
 - **Beta features are called through `client("claude").beta.messages`**
