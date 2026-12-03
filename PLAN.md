@@ -5,13 +5,14 @@ exam: the Messages API worked through as code, one notebook per topic,
 with every request, response, token count and cost rendered right under
 the cell that caused it.
 
-Status: **step 5 done (2026-12-02): every planned notebook is built.**
-The lab moved from Deno/TypeScript to Python at the end of step 4 (§11,
-"Move to Python"). All 19 notebooks (00–17 and 99) have starters and were
-run, worked and starter versions, on every provider they support, with
-facts checked live and recorded in §11. Next: step 6
-(`export-questions`), step 7 (README, CLAUDE.md, `docs/how-it-works.html`,
-`index.html`), step 8 (a full fresh pass).
+Status: **built (2026-12-03): steps 0–8 complete.** The lab moved from
+Deno/TypeScript to Python at the end of step 4 (§11, "Move to Python").
+All 19 notebooks (00–17 and 99) have starters; the step 8 full pass ran
+every worked notebook on each provider it supports and every starter, in
+fresh kernels, with 0 errors in worked notebooks. `export-questions`
+drafts trainer items into `exports/` for hand review. What remains is
+Chris's: studying, reviewing the drafted questions, and enabling GitHub
+Pages for `index.html`.
 
 Conventions in this document:
 
@@ -1052,6 +1053,22 @@ format (§4.6); no trainer issue needed.
 - **Step 7:** README, CLAUDE.md (points to the notebook-author skill and
   the guides, and records the key, spend and endpoint-security rules),
   `index.html` (GitHub Pages overview) and `docs/how-it-works.html`.
+- **Step 8 (full pass, 2026-12-03):** 51 fresh-kernel runs (32 worked
+  runs across both providers, 19 starters on their default provider).
+  Worked notebooks: 0 errors (the 2 "FAIL" lines in 13 on Ollama are
+  grades in its prompt-comparison table, not failed checks). Starters
+  fail only at their exercises, after one fix: 05's follow-up cell now
+  catches any exception, because on Ollama an empty results message
+  breaks response parsing with a `TypeError` rather than an API error.
+  Claude cost of the whole pass: $0.0197 across 157 logged calls (Haiku
+  5.5), plus a fraction of a cent for raw-SDK cells, which are not
+  logged; notebooks 14 and 17 bill Claude Code usage to the user's own
+  login (gateway), a few cents per run.
+- **Step 6 first export:** 110 sources, 110 drafts; every tiebreaker and
+  objective validated against the trainer; correct answers spread A 28 /
+  B 28 / C 27 / D 27. The first run flagged 47 drafts whose correct option
+  was the longest, and fix-exercise stems mentioned "a study notebook";
+  the drafting step now retries with that feedback and forbids lab terms.
 - **Generated notebooks declare nbformat 4.4**, which does not require
   cell ids, so rebuilding a notebook does not churn ids in the diff.
 - **Beta features are called through `client("claude").beta.messages`**

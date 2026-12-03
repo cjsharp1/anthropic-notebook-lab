@@ -132,13 +132,22 @@ def extract_fixes(cells: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 STYLE = (
     "You write certification exam items for the Claude Certified Developer – Foundations (CCDV-F) exam, "
-    "for a practice trainer. Rules: the stem is a short, concrete workplace scenario that names its subject "
-    "and ends with a question; exactly one option is correct; the three distractors are plausible things a "
-    "real engineer might do, each wrong for a specific reason; all four options are parallel in form and "
-    "similar in length, and the correct option must not be the longest; no 'all/none of the above', no "
-    "'both' or 'neither'; explanations say in one sentence why each option is right or wrong; American "
-    "English; do not copy text from any real exam. Base every fact only on the material given."
+    "for a practice trainer. Rules: the stem is a short, concrete workplace scenario about a production "
+    "system that names its subject and ends with a question, without listing or hinting at the options; "
+    "never mention notebooks, labkit, exercises, starters or a study lab: the material comes from a study "
+    "notebook, but the item must read like a real engineering situation; exactly one option is correct; the "
+    "three distractors are plausible things a real engineer might do, each wrong for a specific reason; all "
+    "four options are parallel in form; write the correct option first and concisely, then make every "
+    "distractor at least as long as it; no 'all/none of the above', no 'both' or 'neither'; explanations "
+    "say in one sentence why each option is right or wrong; American English; do not copy text from any "
+    "real exam. Base every fact only on the material given."
 )
+
+
+def correct_is_longest(item: dict[str, Any]) -> bool:
+    """True when the correct option is strictly the longest: a cue test-takers exploit."""
+    correct = len(item["correct"]["text"])
+    return all(correct > len(d["text"]) for d in item["distractors"])
 
 
 def schema(objectives: list[str], tiebreakers: list[str]) -> dict[str, Any]:
@@ -172,14 +181,24 @@ def draft(material: str, objectives: list[str], tiebreakers: list[str], model: s
                       "if the correct answer depends on an API parameter name, limit or product setting likely to change."}],
         "output_config": {"format": {"type": "json_schema", "schema": schema(objectives, tiebreakers)}},
     }  # fmt: skip
-    for _ in range(2):
+    best: dict[str, Any] | None = None
+    for _ in range(3):
         reply = call(params, provider="claude", label="draft question", quiet=True)
         if reply.stop_reason != "end_turn":
             continue
         item: dict[str, Any] = json.loads(message_text(reply))
-        if len(item["distractors"]) == 3:
+        if len(item["distractors"]) != 3:
+            continue
+        if not correct_is_longest(item):
             return item
-    return None
+        # Usable but cued: keep it as a fallback and ask again with the reason.
+        best = item
+        params["messages"] = params["messages"][:1] + [
+            {"role": "assistant", "content": message_text(reply)},
+            {"role": "user", "content": "The correct option is the longest, which gives the answer away. Rewrite "
+                                        "the item: shorten the correct option or lengthen the distractors."},
+        ]  # fmt: skip
+    return best
 
 
 def assemble(item: dict[str, Any], *, qid: str, position: int, exhibit: dict[str, str] | None,

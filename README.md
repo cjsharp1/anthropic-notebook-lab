@@ -32,7 +32,7 @@ the same SDK.
 | **An Anthropic API key** | For the Claude cells. From [console.anthropic.com](https://console.anthropic.com/settings/keys). Not needed for local runs |
 | **Ollama** (optional) | For free local runs: `ollama pull llama3.2:3b` and `ollama pull qwen3.5:4b` |
 | **Claude Code** (optional) | For notebooks 14 and 17, installed and logged in (`claude --version`) |
-| **About $1** | Running every notebook on Claude costs well under a dollar; most cells cost a fraction of a cent, and each one shows its cost |
+| **A few cents** | A full run of every notebook on Claude Haiku 5.5 cost about $0.02 on the API key (measured); notebooks 14 and 17 also use your Claude Code login, at a few cents per run. Every cell shows its cost |
 
 ---
 
