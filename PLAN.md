@@ -1039,6 +1039,19 @@ format (§4.6); no trainer issue needed.
   code gate on `send_email`, nothing reached an outside address on either
   provider; the exercise's own check is deterministic (no model involved).
   A scan of `logs/` found the API key in no log file.
+- **Step 6 (export-questions):** extraction is deterministic (each
+  "Which would you choose" item and each `fix` exercise, with the
+  starter's broken code as the exhibit); drafting uses Claude through
+  labkit with structured outputs whose schema restricts `objective` to
+  the notebook's skills and `tiebreaker` to the trainer's own names.
+  Drafts are validated against the trainer's data, correct answers are
+  rotated across A–D, and a report flags anything to review (an unknown
+  tiebreaker or objective, or a correct option that is the longest).
+  Output goes to `exports/` (git-ignored) for hand review; nothing is
+  written into the trainer repo.
+- **Step 7:** README, CLAUDE.md (points to the notebook-author skill and
+  the guides, and records the key, spend and endpoint-security rules),
+  `index.html` (GitHub Pages overview) and `docs/how-it-works.html`.
 - **Generated notebooks declare nbformat 4.4**, which does not require
   cell ids, so rebuilding a notebook does not churn ids in the diff.
 - **Beta features are called through `client("claude").beta.messages`**

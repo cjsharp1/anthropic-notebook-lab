@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the Lab Works</title>
+<meta name="description" content="A reader's tour of anthropic-notebook-lab: how a call flows through labkit, how the two providers are kept honest, and how starters are generated.">
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1d1b18; --muted: #6b665d; --line: #e4e0d8; --card: #ffffff;
+  --accent: #b5562f; --code: #f3f0ea; --box: #f6e7df; --stroke: #8a8378;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161513; --fg: #ece8e1; --muted: #a39d92; --line: #2e2b27; --card: #1f1d1a;
+    --accent: #e08a5f; --code: #24221e; --box: #3a261c; --stroke: #8f887d;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161513; --fg: #ece8e1; --muted: #a39d92; --line: #2e2b27; --card: #1f1d1a;
+  --accent: #e08a5f; --code: #24221e; --box: #3a261c; --stroke: #8f887d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 44px 16px 72px; }
+h1 { font-size: clamp(1.8rem, 4.5vw, 2.4rem); line-height: 1.2; margin: 0 0 10px; letter-spacing: -0.02em; }
+h2 { font-size: 1.3rem; margin: 44px 0 10px; }
+p, li { max-width: 72ch; }
+.lede { color: var(--muted); font-size: 1.1rem; }
+a { color: var(--accent); }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.87em; }
+code { background: var(--code); padding: 1px 5px; border-radius: 4px; }
+pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+.table-wrap { overflow-x: auto; }
+svg { width: 100%; height: auto; display: block; margin: 8px 0 16px; }
+svg .b { fill: var(--box); stroke: var(--stroke); }
+svg text { fill: var(--fg); font: 13px system-ui, sans-serif; }
+svg .s { fill: var(--muted); font-size: 11px; }
+svg .a { stroke: var(--stroke); fill: none; stroke-width: 1.5; }
+footer { margin-top: 56px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+<h1>How the lab works</h1>
+<p class="lede">A reader's tour: what happens when a cell calls Claude, how the free local provider is kept honest, and how the starter notebooks are made. Back to the <a href="../index.html">overview</a>.</p>
+
+<h2>One cell, end to end</h2>
+<p>Every notebook imports a small helper package, <code>labkit</code>. Its job is to <em>observe</em> the SDK, never to hide it: the request goes out unchanged and the SDK's own <code>Message</code> comes back. Each notebook makes its call once with the raw SDK first, so you know exactly what the helper wraps.</p>
+<svg viewBox="0 0 820 150" role="img" aria-label="A call flows from the cell through the guard, the SDK client, rendering and the log, and returns the SDK's own Message">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--stroke)"/></marker></defs>
+  <rect class="b" x="10" y="40" width="120" height="56" rx="8"/><text x="70" y="64" text-anchor="middle">your cell</text><text class="s" x="70" y="82" text-anchor="middle">call(params, provider)</text>
+  <rect class="b" x="170" y="40" width="120" height="56" rx="8"/><text x="230" y="64" text-anchor="middle">guard</text><text class="s" x="230" y="82" text-anchor="middle">local: refuse no-ops</text>
+  <rect class="b" x="330" y="40" width="140" height="56" rx="8"/><text x="400" y="64" text-anchor="middle">SDK client</text><text class="s" x="400" y="82" text-anchor="middle">Claude or Ollama</text>
+  <rect class="b" x="510" y="10" width="140" height="50" rx="8"/><text x="580" y="32" text-anchor="middle">render</text><text class="s" x="580" y="48" text-anchor="middle">summary + JSON trees</text>
+  <rect class="b" x="510" y="80" width="140" height="50" rx="8"/><text x="580" y="102" text-anchor="middle">log</text><text class="s" x="580" y="118" text-anchor="middle">logs/&lt;date&gt;.jsonl</text>
+  <rect class="b" x="690" y="40" width="120" height="56" rx="8"/><text x="750" y="64" text-anchor="middle">returns</text><text class="s" x="750" y="82" text-anchor="middle">the SDK's Message</text>
+  <path class="a" d="M130,68 L166,68" marker-end="url(#ar)"/><path class="a" d="M290,68 L326,68" marker-end="url(#ar)"/>
+  <path class="a" d="M470,60 L506,40" marker-end="url(#ar)"/><path class="a" d="M470,76 L506,100" marker-end="url(#ar)"/>
+  <path class="a" d="M650,40 L686,60" marker-end="url(#ar)"/><path class="a" d="M650,100 L686,78" marker-end="url(#ar)"/>
+</svg>
+<p><code>stream()</code> does the same for streaming, updating one output in place as text arrives; <code>with run("name"):</code> groups several calls into a numbered timeline with a total; <code>session()</code> totals everything since the kernel started. The full reference is <code>docs/labkit.md</code>.</p>
+
+<h2>Two providers, one SDK, and a guard</h2>
+<p>Ollama serves a subset of the Messages API, so the same SDK client talks to Claude or to a local model by changing its base URL. Local runs are free practice. The danger is what Ollama does with features it does not support: it silently ignores most of them, and it accepts requests Claude rejects. Checked on Ollama 0.40.19:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Request</th><th>Ollama</th><th>Claude</th><th>labkit on local</th></tr></thead>
+<tbody>
+<tr><td><code>tool_choice</code></td><td>ignored</td><td>enforced</td><td>refuses, with the reason</td></tr>
+<tr><td><code>output_config.format</code></td><td>ignored (free text)</td><td>schema-valid JSON</td><td>refuses</td></tr>
+<tr><td><code>cache_control</code></td><td>ignored</td><td>prompt caching</td><td>refuses</td></tr>
+<tr><td><code>temperature</code>, prefill, <code>budget_tokens</code></td><td>accepted</td><td>400</td><td>refuses with Claude's error</td></tr>
+<tr><td><code>stop_sequences</code></td><td>stops, says <code>end_turn</code></td><td>says <code>stop_sequence</code></td><td>sends, with a note</td></tr>
+</tbody>
+</table>
+</div>
+<p>On the local provider the summary line also marks token counts as approximate, labels Ollama's own KV-cache reads as not prompt caching, and shows the cost as $0.00. Cells that need a Claude-only feature say so and skip themselves locally, so "Run All" always reaches the end.</p>
+
+<h2>Worked notebooks and starters</h2>
+<p>You edit only the worked notebooks in <code>notebooks/</code>. A script builds <code>starters/</code> from them, replacing each cell tagged <code>exercise</code> with a TODO, using markers in the worked cell:</p>
+<pre>def collect(events) -&gt; dict:  # @keep            (kept in the starter)
+    """Builds the reply from stream events."""  # @keep
+    ...the answer...                                 (removed)
+    # @starter return {"text": "", ...}             (starter only)</pre>
+<p>The goal written above each exercise becomes the TODO line. A check in the gate fails whenever a starter is out of date, and the cell after each exercise prints pass or FAIL, so an unsolved starter shows exactly which exercise is left.</p>
+
+<h2>Coverage, and questions for the trainer</h2>
+<p><code>docs/coverage.md</code> maps each of the exam guide's 24 skills to the notebooks and exercises that teach it, with your status. <code>python lab.py coverage</code> weights it by exam weight. Separately, <code>python lab.py export-questions</code> turns every "Which would you choose" decision and every fix exercise into a draft multiple-choice item in the Certification Trainer's format, validated against its list of tiebreaker principles, for hand review.</p>
+
+<h2>Keeping it safe</h2>
+<ul>
+  <li>The API key is read only from <code>.env</code>, never printed or logged, and the client pins <code>https://api.anthropic.com</code> so a gateway setting in the shell cannot redirect it.</li>
+  <li>Notebook outputs (requests, responses, costs) are stripped before every commit; a pre-commit hook enforces it.</li>
+  <li>The lab avoids patterns endpoint security flags: no scripts run from temp folders, no runtimes with blanket permissions. That is why it is built on Python rather than Deno.</li>
+</ul>
+
+<footer><a href="https://github.com/cjsharp1/anthropic-notebook-lab">Source on GitHub</a> · MIT license</footer>
+</main>
+</body>
+</html>

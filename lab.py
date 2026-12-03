@@ -24,6 +24,7 @@ Tasks:
     check-starters   fail if starters/ is out of date
     new <name>       create a topic notebook from the template
     coverage         readiness weighted by exam weight
+    export-questions draft trainer questions from the notebooks (exports/)
     hooks            install the pre-commit hook (once per clone)
     check            the end-of-step gate: typecheck, lint, audit,
                      strip-check, check-starters
@@ -52,6 +53,7 @@ TASKS: dict[str, list[list[str]]] = {
     "check-starters": [[PY, "scripts/make_starters.py", "--check"]],
     "new": [[PY, "scripts/new_topic.py"]],
     "coverage": [[PY, "scripts/coverage.py"]],
+    "export-questions": [[PY, "scripts/export_questions.py"]],
     "hooks": [["git", "config", "core.hooksPath", ".githooks"]],
 }
 CHECK = ["typecheck", "lint", "audit-comments", "strip-check", "check-starters"]

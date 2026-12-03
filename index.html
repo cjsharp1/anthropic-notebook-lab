@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anthropic Notebook Lab</title>
+<meta name="description" content="Learn the Claude API by writing the code: one Jupyter notebook per CCDV-F topic, with every request, response and cost shown under the cell.">
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1d1b18; --muted: #6b665d; --line: #e4e0d8; --card: #ffffff;
+  --accent: #b5562f; --accent-soft: #f6e7df; --code: #f3f0ea; --good: #2f7d4f; --warn: #a86a12;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161513; --fg: #ece8e1; --muted: #a39d92; --line: #2e2b27; --card: #1f1d1a;
+    --accent: #e08a5f; --accent-soft: #3a261c; --code: #24221e; --good: #6cc391; --warn: #e2a64b;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161513; --fg: #ece8e1; --muted: #a39d92; --line: #2e2b27; --card: #1f1d1a;
+  --accent: #e08a5f; --accent-soft: #3a261c; --code: #24221e; --good: #6cc391; --warn: #e2a64b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 920px; margin: 0 auto; padding: 48px 16px 72px; }
+h1 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.02em; }
+h2 { font-size: 1.35rem; margin: 48px 0 12px; }
+p { margin: 0 0 14px; }
+.lede { font-size: 1.15rem; color: var(--muted); max-width: 680px; }
+a { color: var(--accent); }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.88em; }
+code { background: var(--code); padding: 1px 5px; border-radius: 4px; }
+pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; margin: 0 0 14px; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+.tag { border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: 0.85rem; color: var(--muted); background: var(--card); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.card h3 { margin: 0 0 6px; font-size: 1rem; }
+.card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.summary { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.82rem; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--card); overflow-x: auto; white-space: nowrap; }
+.pill { display: inline-block; padding: 0 7px; border-radius: 4px; background: var(--code); margin-right: 6px; }
+.pill.good { color: var(--good); } .pill.warn { color: var(--warn); }
+table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+td.n { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); width: 3em; }
+.table-wrap { overflow-x: auto; }
+ol.steps { padding-left: 20px; } ol.steps li { margin-bottom: 8px; }
+footer { margin-top: 56px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Anthropic Notebook Lab</h1>
+<p class="lede">Learn the Claude API by writing the code: one Jupyter notebook per topic of the Claude Certified Developer – Foundations exam, with every request, response, token count and cost shown right under the cell that caused it.</p>
+<div class="tags">
+  <span class="tag">Python + the anthropic SDK</span><span class="tag">19 notebooks</span><span class="tag">worked + starter for each</span><span class="tag">Claude or local Ollama</span><span class="tag">runs locally</span>
+</div>
+
+<h2>Write it, run it, see what went over the wire</h2>
+<div class="grid">
+  <div class="card"><h3>Worked and starter</h3><p>Every topic ships twice: the worked notebook is the answer key; the starter leaves the cells that matter as TODOs for you to write.</p></div>
+  <div class="card"><h3>Three kinds of exercise</h3><p><b>Write</b> the code, <b>predict</b> the output before running it, or <b>fix</b> a deliberately broken cell. A check cell prints pass or FAIL.</p></div>
+  <div class="card"><h3>Exam-style decisions</h3><p>Each notebook ends with “Which would you choose”: a scenario, the pick, the principle that decides it, and the official doc behind it.</p></div>
+  <div class="card"><h3>Facts checked live</h3><p>Every API claim was tested against the real API before it went in, and the plan records each one with its source.</p></div>
+</div>
+
+<h2>What appears under each call</h2>
+<p>The lab's helpers wrap the SDK only to observe it. Each call renders a summary line, then the request and response as collapsible JSON, and appends one line to a local log:</p>
+<div class="summary"><span class="pill">claude</span><span class="pill">claude-haiku-5-5</span><span class="pill good">stop: end_turn</span>in 20 · out 25 · cache write 0 · cache read 3270 · <b>$0.000047</b> · 643 ms</div>
+<p style="margin-top:14px">On the local provider, a guard refuses fields Ollama would silently ignore and requests Claude would reject, with the reason, so a free local run never teaches the wrong lesson.</p>
+
+<h2>The notebooks</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>#</th><th>Topic</th><th>Exam domains</th></tr></thead>
+<tbody>
+<tr><td class="n">00</td><td>Setup: first call, reading a Message</td><td>Applications, Security</td></tr>
+<tr><td class="n">01</td><td>Messages basics: roles, state, stop reasons</td><td>Applications</td></tr>
+<tr><td class="n">02</td><td>Model options: tiers, tokens, pinning</td><td>Model selection</td></tr>
+<tr><td class="n">03</td><td>Streaming: events in order, and their bugs</td><td>Applications</td></tr>
+<tr><td class="n">04</td><td>Structured output and defensive parsing</td><td>Prompt &amp; context</td></tr>
+<tr><td class="n">05</td><td>Tool use: definitions, tool_choice, parallel calls</td><td>Tools &amp; MCP</td></tr>
+<tr><td class="n">06</td><td>The agent loop, written by hand</td><td>Agents</td></tr>
+<tr><td class="n">07</td><td>Vision, documents, citations, Files API</td><td>Applications, Prompt &amp; context</td></tr>
+<tr><td class="n">08</td><td>Prompt caching</td><td>Model selection &amp; cost</td></tr>
+<tr><td class="n">09</td><td>Thinking and effort</td><td>Model selection</td></tr>
+<tr><td class="n">10</td><td>Token counting and Message Batches</td><td>Cost</td></tr>
+<tr><td class="n">11</td><td>Errors and retries</td><td>Applications</td></tr>
+<tr><td class="n">12</td><td>MCP: tools from a server</td><td>Tools &amp; MCP</td></tr>
+<tr><td class="n">13</td><td>Evals: golden sets, graders, calibrated judges</td><td>Eval &amp; debugging</td></tr>
+<tr><td class="n">14</td><td>The Claude Agent SDK: hooks, subagents, caps</td><td>Agents, Security</td></tr>
+<tr><td class="n">15</td><td>Context engineering: prompt revision, pruning, compaction</td><td>Prompt &amp; context</td></tr>
+<tr><td class="n">16</td><td>Security: injection, guardrails in code, keys</td><td>Security</td></tr>
+<tr><td class="n">17</td><td>Claude Code headless: CLAUDE.md, settings, permissions</td><td>Claude Code</td></tr>
+<tr><td class="n">99</td><td>Scratch: free play</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Getting started</h2>
+<ol class="steps">
+  <li>Clone the repo and create the environment: <code>uv venv .venv</code>, then <code>uv pip sync requirements.txt --python .venv</code>.</li>
+  <li>Copy <code>.env.example</code> to <code>.env</code> and add an Anthropic API key (or skip it and run against Ollama).</li>
+  <li>Open <code>starters/00-setup.ipynb</code> in VS Code with the <code>.venv</code> kernel, and save your own copy as <code>*.mine.ipynb</code>.</li>
+  <li>Track progress in <code>docs/coverage.md</code>; <code>python lab.py coverage</code> turns it into a readiness score weighted by exam weight.</li>
+</ol>
+<p>The <a href="docs/how-it-works.html">reader's tour</a> explains how a call flows through the helpers, how starters are generated, and how the two providers are kept honest.</p>
+
+<footer>
+  <a href="https://github.com/cjsharp1/anthropic-notebook-lab">Source on GitHub</a> · MIT license · Companion to anthropic-chat-lab and anthropic-mcp-lab.
+</footer>
+</main>
+</body>
+</html>
