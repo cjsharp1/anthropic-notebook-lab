@@ -49,7 +49,7 @@ least-covered rows first.
 | DVF-4.2 | Failure-Mode Diagnosis (integration vs model) | 5.0% | 13, 06, 04 | 13-fix-pass-rate, 04-write-extract-review, 06-fix-is-done | worked |
 | DVF-5.1 | Generation Mechanics and Model Options (tokens, context, non-determinism, adaptive thinking, effort) | 4.0% | 02, 09 | 09-predict-starved-budget, 09-write-answer-or-reason, 09-fix-request-for, 02-predict-tier-cost, 02-fix-consistent-request | worked |
 | DVF-5.2 | Model Tier Selection and Release Planning | 4.0% | 02, 13 | 13 comparison (regression check), 02-write-check-pinned, 02-predict-tier-cost | worked |
-| DVF-5.3 | Cost Diagnosis and Optimization (cache breakpoints, batch, token budgets) | 4.0% | 08, 10 | 08-fix-timestamp, 08-write-rolling-breakpoint | worked (caching in 08; batch in 10 to come) |
+| DVF-5.3 | Cost Diagnosis and Optimization (cache breakpoints, batch, token budgets) | 4.0% | 08, 10 | 08-fix-timestamp, 08-write-rolling-breakpoint, 10-write-estimate, 10-predict-batch-results, 10-fix-attach-answers | worked |
 | DVF-6.1 | Context Management for Long-Running Sessions | 3.75% | 15, 06 | 15-fix-trim-history, 15-write-prune-tool-results, 15-predict-context-editing | worked |
 | DVF-6.2 | Prompt Revision | 3.75% | 15, 13 | 15-write-prompt-v2 | worked |
 | DVF-6.3 | Structured Output and Defensive Parsing | 3.75% | 04 | 04-fix-parse-reply, 04-write-extract-review, 04-predict-schema-rules | worked |

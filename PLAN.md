@@ -1016,6 +1016,13 @@ format (§4.6); no trainer issue needed.
   block with `{"type": "file", "file_id": ...}` worked on plain
   `messages.create`. Fixtures `data/bars.png` and `data/store-policy.pdf`
   are generated without dependencies (a one-off script in `.scratch/`).
+- **Notebook 10 (tokens and batches), facts checked live:** a
+  four-request batch ended in 84 s and 123 s on two runs; results came
+  back in a different order each time; a request ending in an assistant
+  turn came back `errored` (the prefill message) while the other three
+  `succeeded`; the batch cost half the synchronous price. The batch cell
+  is guarded by a `"confirm": False` knob that prints the estimate first
+  (§6.3); the test runner flips it in memory with `RUN_CONFIRM=1`.
 - **Generated notebooks declare nbformat 4.4**, which does not require
   cell ids, so rebuilding a notebook does not churn ids in the diff.
 - **Beta features are called through `client("claude").beta.messages`**
