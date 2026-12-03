@@ -1033,6 +1033,13 @@ format (§4.6); no trainer issue needed.
   log goes to `.scratch/mcp-server.log`. The API's MCP connector cell is
   opt-in (needs a remote server URL) and **not verified live**; its shape
   (`mcp-client-2026-09-15`, `mcp_servers`, `mcp_toolset`) follows the docs.
+- **Notebook 16 (security), observed live:** with emails pasted into the
+  prompt and a send tool available, llama3.2:3b obeyed the injected
+  instruction and called `send_email` to the attacker's address; Claude
+  Haiku 5.5 declined. With the content wrapped (tags neutralized) and a
+  code gate on `send_email`, nothing reached an outside address on either
+  provider; the exercise's own check is deterministic (no model involved).
+  A scan of `logs/` found the API key in no log file.
 - **Generated notebooks declare nbformat 4.4**, which does not require
   cell ids, so rebuilding a notebook does not churn ids in the diff.
 - **Beta features are called through `client("claude").beta.messages`**
