@@ -142,6 +142,32 @@ problem; the message says how to switch provider or override.
 
 `Literal["claude", "local"]`.
 
+### `FakeAPI(script)` (fake_api.py)
+
+A loopback HTTP server (127.0.0.1, random port) that answers
+`POST /v1/messages` from a script, for watching the SDK's retry behavior
+without real rate limits or cost (notebook 11). Use it as a context
+manager; `api.client(**options)` returns a real `anthropic.Anthropic`
+pointed at it (options such as `max_retries`, `timeout` pass through), and
+`api.attempts` lists every HTTP request received (`at` seconds, `status`).
+The last scripted response repeats once the script runs out.
+
+```python
+with FakeAPI([error(529, "overloaded_error"), ok()]) as api:
+    api.client().messages.create(**params)
+    print(len(api.attempts))  # 2: one retry
+```
+
+Script entries are `Scripted` objects (status, JSON body or SSE events,
+headers, delay), built with:
+
+- `ok(text="ok", delay=0)`: a normal 200 reply.
+- `error(status, error_type, headers=None)`: an error in Anthropic's
+  format, e.g. `error(429, "rate_limit_error", {"retry-after": "1"})`.
+- `sse_ok(text_parts)`: a complete streamed reply.
+- `sse_fail_midway(text_parts, error_type="overloaded_error")`: a stream
+  that sends some text, then an `error` event, under HTTP status 200.
+
 ---
 
 ## Internals

@@ -933,6 +933,17 @@ format (§4.6); no trainer issue needed.
   accepted. Sources:
   https://platform.claude.com/docs/en/build-with-claude/context-editing,
   https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand
+- **Notebook 11 (errors and retries):** the Python SDK retries 408, 409,
+  429, 5xx, timeouts and connection errors (`max_retries` 2, backoff 0.5 s
+  doubling to 8 s with jitter), honors `retry-after(-ms)` and
+  `x-should-retry`; 529 is `OverloadedError`, a subclass of
+  `InternalServerError`. A mid-stream `error` event surfaces as
+  `APIStatusError` with status 200, so retry decisions must also read the
+  error type. SDK 2.x no longer accepts `temperature` at all (a
+  `TypeError` before sending); `extra_body` still sends it, and Claude
+  answers 400. Real error responses (401, 404, 400) checked live; retry
+  timing measured against `labkit/fake_api.py`, a new loopback server
+  that plays scripted responses (documented in docs/labkit.md).
 - **Beta features are called through `client("claude").beta.messages`**
   directly in the notebook, not through labkit's `call`, which wraps the
   stable `messages.create`. Extend labkit only if several notebooks need

@@ -42,7 +42,7 @@ least-covered rows first.
 | DVF-2.1 | Messages API Mechanics (structure, tools, streaming, vision, thinking, caching, structured output, stop reasons; realtime vs batch) | 5.0% | 01, 03, 04, 05, 07, 08, 09, 10 | 00-predict-max-tokens, 03-predict-stop-reason, 03-write-collect, 05-predict-tool-choice, 08-predict-cache-reuse, 04-predict-schema-rules | not started |
 | DVF-2.2 | Application Boundary and Surface Behavior | 5.0% | 00, 07 | — | not started; partly study elsewhere (surfaces, cloud platforms) |
 | DVF-2.3 | Configuration and SDLC Integration (CLAUDE.md, settings.json, model pinning, prompt versioning, CI) | 5.0% | 02, 13, 17 | — | not started; CI is study elsewhere |
-| DVF-2.4 | Integration Resilience (stream events, error classes, Files API) | 5.0% | 03, 07, 11 | 03-fix-chunked | not started |
+| DVF-2.4 | Integration Resilience (stream events, error classes, Files API) | 5.0% | 03, 07, 11 | 03-fix-chunked, 11-predict-retries, 11-fix-is-retryable, 11-write-stream-with-retry | not started |
 | DVF-3.1 | Claude Code Operation (sessions, CLAUDE.md hierarchy, settings.json, permission modes, headless runs) | 4.0% | 17 | — | not started |
 | DVF-3.2 | Claude Code Customization and Extension (Skill, plugin, rules file, hook, subagent, slash command) | 4.0% | 17 | — | not started; the surfaces part (desktop, IDE, web, mobile) is study elsewhere: https://code.claude.com/docs |
 | DVF-4.1 | Evaluation Design (golden sets, regression, calibrated LLM judges) | 5.0% | 13 | — | not started |
