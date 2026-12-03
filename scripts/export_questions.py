@@ -173,7 +173,7 @@ def draft(material: str, objectives: list[str], tiebreakers: list[str], model: s
     """One drafted item from Claude, or None if it did not come back well formed."""
     from labkit import call, message_text
 
-    params = {
+    params: dict[str, Any] = {
         "model": model,
         "max_tokens": 3000,
         "system": STYLE,
