@@ -981,6 +981,15 @@ format (§4.6); no trainer issue needed.
   `--max-turns` still works but is no longer in `--help`. Each headless
   run costs about half a cent (Claude Code's system prompt), $0.03 in
   `plan` mode.
+- **Notebook 09 (thinking and effort), facts checked live on Haiku 5.5:**
+  with no parameters, adaptive thinking ran (about 200 thinking tokens)
+  and the thinking block's text was empty (display omitted by default on
+  5.x) while the tokens were billed; `display: "summarized"` returns text.
+  Effort low/medium/high/xhigh/max gave 0/~200/~200/245/344 thinking
+  tokens, all with the right answer. `max_tokens` 200 at effort high
+  spent all 200 on thinking: `stop_reason: max_tokens`, no text block.
+  `thinking: disabled` works at medium; with effort `max` it is a 400;
+  `budget_tokens` is a 400.
 - **Generated notebooks declare nbformat 4.4**, which does not require
   cell ids, so rebuilding a notebook does not churn ids in the diff.
 - **Beta features are called through `client("claude").beta.messages`**
