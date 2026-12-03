@@ -1000,6 +1000,13 @@ format (§4.6); no trainer issue needed.
   says "the final block in an assistant message cannot be thinking". At
   very small `max_tokens`, Haiku 5.5's adaptive thinking can use the whole
   budget, so the notebook disables thinking for that demonstration.
+- **Notebook 02 (model options), facts checked live:** the Models API
+  lists 14 models with `max_input_tokens`, `max_tokens`, `capabilities`
+  and `lifecycle` (`active` / `deprecated`, e.g. Opus 4.5); a retired
+  model (Sonnet 4.5) is a 404 from `models.retrieve`. The same text counts
+  368 tokens on Haiku, Sonnet and Opus 5.5. The same short answer cost
+  $0.00005 / $0.0010 / $0.0024 on the three tiers (about 45x). Four
+  identical requests gave three different answers on Claude.
 - **Generated notebooks declare nbformat 4.4**, which does not require
   cell ids, so rebuilding a notebook does not churn ids in the diff.
 - **Beta features are called through `client("claude").beta.messages`**
