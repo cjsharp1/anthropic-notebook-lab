@@ -39,10 +39,10 @@ least-covered rows first.
 | DVF-1.1 | Architecture and Runtime Selection (workflow vs agent, orchestrator/subagents, self-hosted vs managed runtime) | 5.7% | 06, 14 | 06 decision 4, 14-write-options-with-pricer | worked |
 | DVF-1.2 | Agent SDK Construction and Hooks | 5.7% | 14 | 14-predict-hook-deny, 14-fix-deny-gizmos, 14-write-options-with-pricer | worked |
 | DVF-1.3 | Agent Pattern Diagnosis (from a trace) | 5.7% | 06, 14 | 06-fix-is-done, 06-write-agent-loop, 06-predict-iterations | worked |
-| DVF-2.1 | Messages API Mechanics (structure, tools, streaming, vision, thinking, caching, structured output, stop reasons; realtime vs batch) | 5.0% | 01, 03, 04, 05, 07, 08, 09, 10 | 00-predict-max-tokens, 03-predict-stop-reason, 03-write-collect, 05-predict-tool-choice, 08-predict-cache-reuse, 04-predict-schema-rules | not started |
+| DVF-2.1 | Messages API Mechanics (structure, tools, streaming, vision, thinking, caching, structured output, stop reasons; realtime vs batch) | 5.0% | 01, 03, 04, 05, 07, 08, 09, 10 | 00-predict-max-tokens, 03-predict-stop-reason, 03-write-collect, 05-predict-tool-choice, 08-predict-cache-reuse, 04-predict-schema-rules | worked (00, 03, 04, 05, 08 built; 01, 07, 09, 10 to come) |
 | DVF-2.2 | Application Boundary and Surface Behavior | 5.0% | 00, 07 | — | not started; partly study elsewhere (surfaces, cloud platforms) |
 | DVF-2.3 | Configuration and SDLC Integration (CLAUDE.md, settings.json, model pinning, prompt versioning, CI) | 5.0% | 02, 13, 17 | — | not started; CI is study elsewhere |
-| DVF-2.4 | Integration Resilience (stream events, error classes, Files API) | 5.0% | 03, 07, 11 | 03-fix-chunked, 11-predict-retries, 11-fix-is-retryable, 11-write-stream-with-retry | not started |
+| DVF-2.4 | Integration Resilience (stream events, error classes, Files API) | 5.0% | 03, 07, 11 | 03-fix-chunked, 11-predict-retries, 11-fix-is-retryable, 11-write-stream-with-retry | worked (03, 11 built; Files API in 07 to come) |
 | DVF-3.1 | Claude Code Operation (sessions, CLAUDE.md hierarchy, settings.json, permission modes, headless runs) | 4.0% | 17 | 17-predict-claude-md | worked |
 | DVF-3.2 | Claude Code Customization and Extension (Skill, plugin, rules file, hook, subagent, slash command) | 4.0% | 17 | 17-write-hook-settings, 17 decision 4 | worked; the surfaces part (desktop, IDE, web, mobile) is study elsewhere: https://code.claude.com/docs |
 | DVF-4.1 | Evaluation Design (golden sets, regression, calibrated LLM judges) | 5.0% | 13 | 13-predict-code-grader, 13-write-judge, 13-fix-pass-rate | worked |
