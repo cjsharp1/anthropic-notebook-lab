@@ -57,9 +57,9 @@ least-covered rows first.
 | DVF-7.1 | Prompt Injection and Jailbreak Defense | 2.7% | 16 | — | not started |
 | DVF-7.2 | Deterministic Guardrails and Least Privilege | 2.7% | 16, 14, 17 | 14-fix-deny-gizmos, 17-fix-deny-rule, 17-write-hook-settings | worked (16 to come) |
 | DVF-7.3 | API Key and Credential Handling | 2.7% | 16, 00 | — | not started |
-| DVF-8.1 | Tool Design and Response Shaping | 3.3% | 05, 06 | 05-write-tool-results, 05-fix-with-note, 06-write-run-tools | worked |
-| DVF-8.2 | MCP Server Development and Integration | 3.3% | 12 (+ anthropic-mcp-lab) | — | not started |
-| DVF-8.3 | Capability Mechanism Selection | 3.3% | 12 | — | not started |
+| DVF-8.1 | Tool Design and Response Shaping | 3.3% | 05, 06 | 05-write-tool-results, 05-fix-with-note, 06-write-run-tools, 12-fix-to-tool-result | worked |
+| DVF-8.2 | MCP Server Development and Integration | 3.3% | 12 (+ anthropic-mcp-lab) | 12-write-to-api-tools, 12-fix-to-tool-result | worked |
+| DVF-8.3 | Capability Mechanism Selection | 3.3% | 12 | 12 decisions 3, 4, 6; 17 decision 4 | worked |
 
 ## Gaps
 

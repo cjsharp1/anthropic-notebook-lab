@@ -1023,6 +1023,16 @@ format (§4.6); no trainer issue needed.
   `succeeded`; the batch cost half the synchronous price. The batch cell
   is guarded by a `"confirm": False` knob that prints the estimate first
   (§6.3); the test runner flips it in memory with `RUN_CONFIRM=1`.
+- **Notebook 12 (MCP):** client-side MCP against `data/shop_mcp_server.py`
+  over stdio, on both providers. The installed `mcp` is 2.3.0 (a
+  dependency of the Agent SDK): `FastMCP` is now `MCPServer`, fields are
+  snake_case (`input_schema`, `is_error`), and only a `ToolError`'s
+  message reaches the client (any other exception becomes a generic
+  "Error executing tool"). In Jupyter the stdio client must get a real
+  file as `errlog` (the kernel's stderr has no `fileno`), so the server's
+  log goes to `.scratch/mcp-server.log`. The API's MCP connector cell is
+  opt-in (needs a remote server URL) and **not verified live**; its shape
+  (`mcp-client-2026-09-15`, `mcp_servers`, `mcp_toolset`) follows the docs.
 - **Generated notebooks declare nbformat 4.4**, which does not require
   cell ids, so rebuilding a notebook does not churn ids in the diff.
 - **Beta features are called through `client("claude").beta.messages`**
