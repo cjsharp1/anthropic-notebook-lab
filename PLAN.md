@@ -277,7 +277,8 @@ Notebook 17 notes:
   edits this repo or the reader's real config. It must sit outside the
   repo (or the repo's own `CLAUDE.md` would join the hierarchy) and,
   given the endpoint security alerts (§11 "Move to Python"), not in a
-  system temp folder: decide the location at build time. The cell prints the directory
+  system temp folder. Decided at build time: `~/anthropic-notebook-lab-sandbox/`,
+  deleted by the notebook's last cell. The cell prints the directory
   tree before each run so the precedence lesson is visible.
 - It runs the CLI through `subprocess`, and `labkit` renders the JSON
   result (`result`, `total_cost_usd`, `num_turns`, `session_id`) and the
@@ -966,6 +967,22 @@ format (§4.6); no trainer issue needed.
   background subagent can produce two `ResultMessage`s; hitting
   `max_turns` yields `error_max_turns` and then `query()` raises
   `ResultError`.
+- **Notebook 17 (Claude Code headless), facts checked live** on Claude
+  Code 2.1.334: permission modes are `manual`, `acceptEdits`, `plan`,
+  `dontAsk`, `auto`, `bypassPermissions` (the stream-json `init` event
+  still reports `manual` as `default`); headless, `manual` and `dontAsk`
+  deny a write, `acceptEdits` allows it, `plan` writes nothing. A deny rule
+  `Write(secrets.txt)` is accepted and matches nothing (the file was
+  written); `Edit(secrets.txt)` blocks it, because `Edit(<path>)` rules
+  cover every editing tool. A `PreToolUse` command hook exiting 2 blocks
+  the write and Claude reports its stderr. CLAUDE.md from the working
+  directory upward is concatenated (the subfolder's REDWING beat the
+  root's BLUEBIRD); `--setting-sources local` loads no project CLAUDE.md.
+  `--max-turns` still works but is no longer in `--help`. Each headless
+  run costs about half a cent (Claude Code's system prompt), $0.03 in
+  `plan` mode.
+- **Generated notebooks declare nbformat 4.4**, which does not require
+  cell ids, so rebuilding a notebook does not churn ids in the diff.
 - **Beta features are called through `client("claude").beta.messages`**
   directly in the notebook, not through labkit's `call`, which wraps the
   stable `messages.create`. Extend labkit only if several notebooks need

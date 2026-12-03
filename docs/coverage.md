@@ -43,8 +43,8 @@ least-covered rows first.
 | DVF-2.2 | Application Boundary and Surface Behavior | 5.0% | 00, 07 | — | not started; partly study elsewhere (surfaces, cloud platforms) |
 | DVF-2.3 | Configuration and SDLC Integration (CLAUDE.md, settings.json, model pinning, prompt versioning, CI) | 5.0% | 02, 13, 17 | — | not started; CI is study elsewhere |
 | DVF-2.4 | Integration Resilience (stream events, error classes, Files API) | 5.0% | 03, 07, 11 | 03-fix-chunked, 11-predict-retries, 11-fix-is-retryable, 11-write-stream-with-retry | not started |
-| DVF-3.1 | Claude Code Operation (sessions, CLAUDE.md hierarchy, settings.json, permission modes, headless runs) | 4.0% | 17 | — | not started |
-| DVF-3.2 | Claude Code Customization and Extension (Skill, plugin, rules file, hook, subagent, slash command) | 4.0% | 17 | — | not started; the surfaces part (desktop, IDE, web, mobile) is study elsewhere: https://code.claude.com/docs |
+| DVF-3.1 | Claude Code Operation (sessions, CLAUDE.md hierarchy, settings.json, permission modes, headless runs) | 4.0% | 17 | 17-predict-claude-md | worked |
+| DVF-3.2 | Claude Code Customization and Extension (Skill, plugin, rules file, hook, subagent, slash command) | 4.0% | 17 | 17-write-hook-settings, 17 decision 4 | worked; the surfaces part (desktop, IDE, web, mobile) is study elsewhere: https://code.claude.com/docs |
 | DVF-4.1 | Evaluation Design (golden sets, regression, calibrated LLM judges) | 5.0% | 13 | — | not started |
 | DVF-4.2 | Failure-Mode Diagnosis (integration vs model) | 5.0% | 13, 06, 04 | — | not started |
 | DVF-5.1 | Generation Mechanics and Model Options (tokens, context, non-determinism, adaptive thinking, effort) | 4.0% | 02, 09 | — | not started |
@@ -55,7 +55,7 @@ least-covered rows first.
 | DVF-6.3 | Structured Output and Defensive Parsing | 3.75% | 04 | 04-fix-parse-reply, 04-write-extract-review, 04-predict-schema-rules | worked |
 | DVF-6.4 | Grounding and Source Citation | 3.75% | 07 | — | not started |
 | DVF-7.1 | Prompt Injection and Jailbreak Defense | 2.7% | 16 | — | not started |
-| DVF-7.2 | Deterministic Guardrails and Least Privilege | 2.7% | 16, 14, 17 | 14-fix-deny-gizmos | worked (hooks in 14; 16 and 17 to come) |
+| DVF-7.2 | Deterministic Guardrails and Least Privilege | 2.7% | 16, 14, 17 | 14-fix-deny-gizmos, 17-fix-deny-rule, 17-write-hook-settings | worked (16 to come) |
 | DVF-7.3 | API Key and Credential Handling | 2.7% | 16, 00 | — | not started |
 | DVF-8.1 | Tool Design and Response Shaping | 3.3% | 05, 06 | 05-write-tool-results, 05-fix-with-note, 06-write-run-tools | worked |
 | DVF-8.2 | MCP Server Development and Integration | 3.3% | 12 (+ anthropic-mcp-lab) | — | not started |
