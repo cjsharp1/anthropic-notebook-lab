@@ -909,6 +909,35 @@ format (§4.6); no trainer issue needed.
   the lab's spend shows separately, and no repo depends on another
   repo's secrets.
 
+### Step 5 decisions and facts (2026-12-02)
+
+- **Notebook 04 (structured output), facts checked live on Haiku 5.5:**
+  a schema without `"additionalProperties": false` is a 400 ("must be
+  explicitly set to false"); `minimum`/`maximum` are a 400 ("not
+  supported"); with `max_tokens` 8 the reply stops at `max_tokens` with
+  cut-off JSON; a plain "reply with JSON only" prompt came back inside a
+  code fence; citations plus `output_config.format` is a 400. The Python
+  SDK's `messages.parse(output_format=Model)` moves unsupported Pydantic
+  constraints into the field description and validates afterwards, so a
+  rule like `rating` 1–5 is requested, not enforced: validate in code.
+- **Notebook 15 (context engineering), facts checked live:** context
+  editing (`context-management-2025-06-27`, `clear_tool_uses_20250919`
+  with `trigger` 5,000 and `keep` 2) cleared 4 of 6 results, 16,015
+  tokens, and reports them in `context_management.applied_edits`.
+  Compaction on demand (`compact-2026-09-04`, top-level
+  `compaction={"type": "summarize"}`) returns one `compaction` block with
+  `stop_reason: "compaction"`, top-level usage 0 and the real cost in
+  `usage.iterations`; continuing with the block first cut the next turn
+  from about 25,000 to under 1,000 input tokens. A history starting on an
+  orphan `tool_result` is a 400; starting on an assistant turn is
+  accepted. Sources:
+  https://platform.claude.com/docs/en/build-with-claude/context-editing,
+  https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand
+- **Beta features are called through `client("claude").beta.messages`**
+  directly in the notebook, not through labkit's `call`, which wraps the
+  stable `messages.create`. Extend labkit only if several notebooks need
+  beta calls rendered.
+
 ### Move to Python (2026-12-02)
 
 **Decision:** replace Deno and TypeScript with Python throughout: labkit,

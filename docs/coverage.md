@@ -50,8 +50,8 @@ least-covered rows first.
 | DVF-5.1 | Generation Mechanics and Model Options (tokens, context, non-determinism, adaptive thinking, effort) | 4.0% | 02, 09 | — | not started |
 | DVF-5.2 | Model Tier Selection and Release Planning | 4.0% | 02, 13 | — | not started |
 | DVF-5.3 | Cost Diagnosis and Optimization (cache breakpoints, batch, token budgets) | 4.0% | 08, 10 | 08-fix-timestamp, 08-write-rolling-breakpoint | worked (caching in 08; batch in 10 to come) |
-| DVF-6.1 | Context Management for Long-Running Sessions | 3.75% | 15, 06 | — | not started |
-| DVF-6.2 | Prompt Revision | 3.75% | 15, 13 | — | not started |
+| DVF-6.1 | Context Management for Long-Running Sessions | 3.75% | 15, 06 | 15-fix-trim-history, 15-write-prune-tool-results, 15-predict-context-editing | worked |
+| DVF-6.2 | Prompt Revision | 3.75% | 15, 13 | 15-write-prompt-v2 | worked |
 | DVF-6.3 | Structured Output and Defensive Parsing | 3.75% | 04 | 04-fix-parse-reply, 04-write-extract-review, 04-predict-schema-rules | worked |
 | DVF-6.4 | Grounding and Source Citation | 3.75% | 07 | — | not started |
 | DVF-7.1 | Prompt Injection and Jailbreak Defense | 2.7% | 16 | — | not started |
