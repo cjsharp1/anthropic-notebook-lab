@@ -75,5 +75,5 @@ two notebooks is fine; that is the point of a preset.
 
 | Preset | Shape | Used by |
 |---|---|---|
-| `basic-chat` | short system prompt, one user turn | 99 scratch (planned) |
+| `basic-chat` | short system prompt, one user turn | 99 scratch |
 | `weather-time-tools` | two client tools (`get_weather`, `get_time`) and a question needing both | 05 |

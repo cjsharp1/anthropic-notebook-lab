@@ -5,14 +5,13 @@ exam: the Messages API worked through as code, one notebook per topic,
 with every request, response, token count and cost rendered right under
 the cell that caused it.
 
-Status: **step 4 done, now in Python (2026-12-02).** Steps 0–4 are
-complete. The lab moved from Deno/TypeScript to Python after Deno
-repeatedly triggered the company's endpoint security alerts (§11, "Move
-to Python"). Notebooks 00, 03, 05, 06 and 08 are built with starters and
-verified in Python on every provider they support (Claude and Ollama; 08
-Claude only), worked and starter versions both. **Chris can study from
-here.** Next: step 5, remaining notebooks in coverage order: 04, 15, 11,
-14, 17, 13, 09, 01, 02, 07, 10, 12, 16, 99.
+Status: **step 5 done (2026-12-02): every planned notebook is built.**
+The lab moved from Deno/TypeScript to Python at the end of step 4 (§11,
+"Move to Python"). All 19 notebooks (00–17 and 99) have starters and were
+run, worked and starter versions, on every provider they support, with
+facts checked live and recorded in §11. Next: step 6
+(`export-questions`), step 7 (README, CLAUDE.md, `docs/how-it-works.html`,
+`index.html`), step 8 (a full fresh pass).
 
 Conventions in this document:
 
