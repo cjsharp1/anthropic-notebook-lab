@@ -990,6 +990,16 @@ format (§4.6); no trainer issue needed.
   spent all 200 on thinking: `stop_reason: max_tokens`, no text block.
   `thinking: disabled` works at medium; with effort `max` it is a 400;
   `budget_tokens` is a 400.
+- **Notebook 01 (messages basics), facts checked live:** a
+  mid-conversation `{"role": "system"}` message is accepted on Haiku 5.5
+  only right after a `user` message (or an assistant turn ending in a
+  server-tool result); after an assistant turn it is a 400 ("role
+  'system' must follow a 'user' message..."). Ollama accepts it anywhere.
+  Continuing a cut-off reply by ending on the partial assistant turn is a
+  400 (prefill); if the partial reply is only a thinking block, the 400
+  says "the final block in an assistant message cannot be thinking". At
+  very small `max_tokens`, Haiku 5.5's adaptive thinking can use the whole
+  budget, so the notebook disables thinking for that demonstration.
 - **Generated notebooks declare nbformat 4.4**, which does not require
   cell ids, so rebuilding a notebook does not churn ids in the diff.
 - **Beta features are called through `client("claude").beta.messages`**
