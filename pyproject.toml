@@ -25,3 +25,9 @@ explicit_package_bases = true
 [[tool.mypy.overrides]]
 module = ["nbformat.*", "nbclient.*", "IPython.*"]
 ignore_missing_imports = true
+
+[tool.uv.pip]
+# claude-agent-sdk's wheels bundle a ~178 MB Claude Code executable that would
+# run from .venv. Installing from its source package instead uses the claude.exe
+# already installed on the machine (PLAN.md §11, notebook 14 decision).
+no-binary = ["claude-agent-sdk"]

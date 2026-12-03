@@ -7,4 +7,5 @@ nbformat        # read and write .ipynb files (scripts)
 nbclient        # run notebooks headless (testing)
 ruff            # lint and format
 mypy            # typecheck
+claude-agent-sdk  # notebook 14; installed from source, see pyproject.toml [tool.uv.pip]
 tzdata          # IANA timezones for zoneinfo; Windows has none built in (notebook 05)

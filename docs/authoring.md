@@ -198,7 +198,10 @@ When a notebook adds or changes exercises, update its rows in
 
 - **Setting up.** Once per clone: `uv venv .venv`, then
   `uv pip sync requirements.txt --python .venv` (or `python -m venv .venv`
-  and `pip install -r requirements.txt`). VS Code finds `.venv` and offers
+  and `pip install --no-binary claude-agent-sdk -r requirements.txt`: the
+  Agent SDK is installed from source so it uses the `claude` already on
+  your PATH instead of bundling its own; `uv` reads that rule from
+  `pyproject.toml`). VS Code finds `.venv` and offers
   it as the notebook's kernel; pick it in the kernel picker (top right).
 - **`ModuleNotFoundError: labkit`.** The setup cell's
   `sys.path.insert(0, "..")` did not run, or the notebook is not one

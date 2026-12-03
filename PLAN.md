@@ -623,8 +623,8 @@ The **verify** markers left in earlier sections are resolved there.
 9. The Anthropic Certification Trainer's question schema, and whether
    it can display code/trace snippets (§4.6).
 10. The TypeScript Claude Agent SDK package name and current API
-    (since the move to Python: re-verify for the Python package before
-    notebook 14)
+    (re-verified for the Python package `claude-agent-sdk` while building
+    notebook 14; see §11 step 5)
     (notebook 14).
 
 Record each answer with its source URL and date in §11.
@@ -944,6 +944,28 @@ format (§4.6); no trainer issue needed.
   answers 400. Real error responses (401, 404, 400) checked live; retry
   timing measured against `labkit/fake_api.py`, a new loopback server
   that plays scripted responses (documented in docs/labkit.md).
+- **Notebook 14 (Agent SDK), decisions with Chris:** the Python package
+  `claude-agent-sdk` (0.2.189) is installed **from source**
+  (`[tool.uv.pip] no-binary` in `pyproject.toml`): its wheels bundle a
+  ~178 MB Claude Code executable that would run from `.venv`, while the
+  source package uses the `claude` already on PATH. Credentials default
+  to **inherit** (the child process uses whatever the user's `claude`
+  uses: Chris's company gateway); a `"lab_key"` knob value, built by
+  `labkit.claude_code_env`, uses the `.env` key against the public API
+  with every gateway variable blanked, for anyone outside the company.
+  Asked by Chris: "will it work for someone outside the company?" Yes if
+  their `claude` is installed and logged in; otherwise `lab_key`.
+- **Notebook 14 facts, checked live** (through the gateway, and once with
+  `lab_key`): pass a model *alias* (`haiku`), because the gateway rejected
+  the raw ID `claude-haiku-5-5` ("not supported by vertex-ai");
+  `setting_sources=[]` isolates runs from personal settings (the default
+  loads all of them); a `PreToolUse` hook must return
+  `hookSpecificOutput` with `permissionDecision: "deny"`, and a decision at
+  the top level is **silently ignored** (the tool ran); subagents use the
+  built-in `Agent` tool and their messages carry `parent_tool_use_id`; a
+  background subagent can produce two `ResultMessage`s; hitting
+  `max_turns` yields `error_max_turns` and then `query()` raises
+  `ResultError`.
 - **Beta features are called through `client("claude").beta.messages`**
   directly in the notebook, not through labkit's `call`, which wraps the
   stable `messages.create`. Extend labkit only if several notebooks need

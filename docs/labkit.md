@@ -142,6 +142,23 @@ problem; the message says how to switch provider or override.
 
 `Literal["claude", "local"]`.
 
+### `claude_code_env(auth)` (client.py)
+
+Environment overrides for a Claude Code child process: the Agent SDK's
+`ClaudeAgentOptions(env=...)` in notebook 14, and `claude -p` in notebook
+17. `auth` is one of `CLAUDE_CODE_AUTH`:
+
+- `"inherit"`: returns `{}`; the process uses whatever your own `claude`
+  uses (your login, or a gateway configured in your shell).
+- `"lab_key"`: this repo's `.env` key and `https://api.anthropic.com`, with
+  every gateway-related variable blanked for that process
+  (`ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_CUSTOM_HEADERS`, model mappings,
+  Bedrock/Vertex switches), so nothing from a gateway setup travels to
+  Anthropic and the `haiku`/`sonnet`/`opus` aliases map to public models.
+
+The key never leaves client.py's control: notebooks pass the returned dict
+straight to the SDK and never print it.
+
 ### `FakeAPI(script)` (fake_api.py)
 
 A loopback HTTP server (127.0.0.1, random port) that answers
