@@ -533,6 +533,7 @@
   <!-- =============================================================== -->
   <section id="labkit">
     <h2>labkit: thin, and only watching</h2>
+    <!-- Line count: raw lines in tracked labkit .py files, `wc -l $(git ls-files 'labkit/*.py')`. -->
     <p class="sec-note">Nine small modules · 1,490 lines</p>
     <p>labkit exists to make calls visible, never to hide how they work. Each notebook makes its call once with the raw SDK before switching to the helper, and no helper changes a request silently: the one field labkit ever adds (<code>stream: true</code>, from <code>messages.stream()</code>) is shown in the rendered request.</p>
     <div class="t-scroll">
@@ -651,7 +652,7 @@ MISSING the last 25 characters: ' overall chat experience.'</code></pre>
     <h2>Coverage and the trainer export</h2>
     <p class="sec-note">From notebooks to study progress and practice questions</p>
     <p><code>docs/coverage.md</code> lists the exam guide's 24 skills, each with its share of the exam, the notebooks and exercises that teach it, and your status. <code>python lab.py coverage</code> turns it into a readiness score weighted by exam weight, and lists the heaviest skills with the least done.</p>
-    <p><code>python lab.py export-questions</code> feeds the Anthropic Certification Trainer. Extraction is deterministic: every "Which would you choose" decision and every fix exercise, with the broken code as the item's exhibit. Drafting uses Claude through labkit, with structured outputs whose schema only allows the trainer's own tiebreaker names and the notebook's exam skills. Each draft is validated against the trainer's data, correct answers are spread across positions A to D, and a report flags anything to review. Drafts stay in <code>exports/</code> until reviewed by hand.</p>
+    <p><code>python lab.py export-questions</code> feeds the Anthropic Certification Trainer. Extraction is deterministic: every "Which would you choose" decision and every fix exercise, with the broken code as the item's exhibit. Drafting uses Claude through labkit, with structured outputs whose schema only allows the trainer's own tiebreaker names and the notebook's exam skills. Each draft is validated against the trainer's data, correct answers are spread across positions A to D, and a report flags anything to review. Drafts stay in <code>exports/</code> until reviewed by hand. Since the first review, the export also flags distractors built on sampling parameters and exhibits using retired model IDs, and lists likely duplicates for the reviewer.</p>
   </section>
 
   <!-- =============================================================== -->
