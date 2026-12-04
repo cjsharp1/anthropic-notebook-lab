@@ -4,112 +4,606 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anthropic Notebook Lab</title>
-<meta name="description" content="Learn the Claude API by writing the code: one Jupyter notebook per CCDV-F topic, with every request, response and cost shown under the cell.">
+<meta name="description" content="Learn the Claude API by writing the code: Jupyter notebooks for the CCDV-F exam, each with a worked version and a starter, showing every request, response, token count and cost under the cell.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-:root {
-  --bg: #fbfaf7; --fg: #1d1b18; --muted: #6b665d; --line: #e4e0d8; --card: #ffffff;
-  --accent: #b5562f; --accent-soft: #f6e7df; --code: #f3f0ea; --good: #2f7d4f; --warn: #a86a12;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #161513; --fg: #ece8e1; --muted: #a39d92; --line: #2e2b27; --card: #1f1d1a;
-    --accent: #e08a5f; --accent-soft: #3a261c; --code: #24221e; --good: #6cc391; --warn: #e2a64b;
+  /* Layout: a single reading column in the spec-sheet register of the two
+     sibling labs: hairline rules, monospace labels, data in aligned rows
+     rather than cards, and the Newsreader display face against Plex.
+
+     Deliberately the same stylesheet as anthropic-chat-lab's and
+     anthropic-mcp-lab's overviews, down to the palette, so the three read
+     as one body of work. The only visual difference is the accent: rust
+     for the chat lab, slate blue for the MCP lab, plum here. */
+  :root {
+    --bg: #fbfaf8;
+    --surface: #ffffff;
+    --surface-sunk: #f4f2ee;
+    --fg: #1a1815;
+    --fg-dim: #6a635a;
+    --fg-faint: #938b80;
+    --rule: #e0dbd2;
+    --rule-strong: #c8c1b6;
+    --accent: #6d3b6f;
+    --accent-soft: #f1e7f0;
+    --good: #4a6b48;
+    --warn: #8a6410;
+
+    --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+    --font-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
-}
-:root[data-theme="dark"] {
-  --bg: #161513; --fg: #ece8e1; --muted: #a39d92; --line: #2e2b27; --card: #1f1d1a;
-  --accent: #e08a5f; --accent-soft: #3a261c; --code: #24221e; --good: #6cc391; --warn: #e2a64b;
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 920px; margin: 0 auto; padding: 48px 16px 72px; }
-h1 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.02em; }
-h2 { font-size: 1.35rem; margin: 48px 0 12px; }
-p { margin: 0 0 14px; }
-.lede { font-size: 1.15rem; color: var(--muted); max-width: 680px; }
-a { color: var(--accent); }
-code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.88em; }
-code { background: var(--code); padding: 1px 5px; border-radius: 4px; }
-pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; margin: 0 0 14px; }
-.tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
-.tag { border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: 0.85rem; color: var(--muted); background: var(--card); }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
-.card h3 { margin: 0 0 6px; font-size: 1rem; }
-.card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
-.summary { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.82rem; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--card); overflow-x: auto; white-space: nowrap; }
-.pill { display: inline-block; padding: 0 7px; border-radius: 4px; background: var(--code); margin-right: 6px; }
-.pill.good { color: var(--good); } .pill.warn { color: var(--warn); }
-table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
-th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { color: var(--muted); font-weight: 600; }
-td.n { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); width: 3em; }
-.table-wrap { overflow-x: auto; }
-ol.steps { padding-left: 20px; } ol.steps li { margin-bottom: 8px; }
-footer { margin-top: 56px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line); padding-top: 16px; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16150f;
+      --surface: #1e1c17;
+      --surface-sunk: #26231d;
+      --fg: #ece8e0;
+      --fg-dim: #9d958a;
+      --fg-faint: #7a7368;
+      --rule: #35312a;
+      --rule-strong: #4a453c;
+      --accent: #d7a2d6;
+      --accent-soft: #2b1f2b;
+      --good: #8fb58c;
+      --warn: #d9b45f;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #16150f;
+    --surface: #1e1c17;
+    --surface-sunk: #26231d;
+    --fg: #ece8e0;
+    --fg-dim: #9d958a;
+    --fg-faint: #7a7368;
+    --rule: #35312a;
+    --rule-strong: #4a453c;
+    --accent: #d7a2d6;
+    --accent-soft: #2b1f2b;
+    --good: #8fb58c;
+    --warn: #d9b45f;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.65;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 52rem;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 6rem;
+  }
+
+  /* ---- Masthead ---- */
+  header.top {
+    padding-block: 3.5rem 2rem;
+    border-bottom: 2px solid var(--fg);
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 1rem;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2.4rem, 7vw, 3.6rem);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .standfirst {
+    font-family: var(--font-display);
+    font-size: clamp(1.05rem, 2.6vw, 1.3rem);
+    line-height: 1.5;
+    color: var(--fg-dim);
+    margin: 1rem 0 0;
+    max-width: 40ch;
+  }
+
+  /* ---- Fact strip ---- */
+  .facts {
+    display: grid;
+    /* Four fixed columns rather than auto-fit: the rules below strip the
+       divider from whichever cell begins each row, which needs the column
+       count known in advance. The breakpoints step it down to 2, then 1. */
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .fact {
+    padding: 1.1rem;
+    border-left: 1px solid var(--rule);
+    min-width: 0;
+  }
+  .fact:nth-child(4n + 1) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .fact dt {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-faint);
+    margin: 0 0 0.3rem;
+  }
+  .fact dd {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .fact dd small {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--fg-dim);
+    letter-spacing: 0;
+  }
+
+  /* ---- Sections ---- */
+  section { padding-block: 2.75rem 0; }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    margin: 0 0 0.25rem;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .sec-note {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-faint);
+    margin: 0 0 1.4rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  h3 {
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--fg-dim);
+    margin: 2rem 0 0.75rem;
+  }
+  p { margin: 0 0 1rem; max-width: 64ch; }
+  p:last-child { margin-bottom: 0; }
+
+  a { color: var(--accent); }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    background: var(--surface-sunk);
+    padding: 0.1em 0.35em;
+    border-radius: 2px;
+  }
+  strong { font-weight: 600; }
+  em { font-style: italic; }
+
+  /* ---- Tables ---- */
+  .t-scroll { overflow-x: auto; margin: 0 0 1rem; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.9rem;
+  }
+  th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-faint);
+    border-bottom: 1px solid var(--rule-strong);
+    padding: 0.5rem 0.9rem 0.5rem 0;
+    white-space: nowrap;
+  }
+  td {
+    border-bottom: 1px solid var(--rule);
+    padding: 0.65rem 0.9rem 0.65rem 0;
+    vertical-align: top;
+  }
+  th:last-child, td:last-child { padding-right: 0; }
+  td.mono, .num {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  td.name { font-weight: 600; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+
+  /* ---- Phase list ---- */
+  ol.phases {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: ph -1;
+    border-top: 1px solid var(--rule);
+  }
+  ol.phases li {
+    counter-increment: ph;
+    display: grid;
+    grid-template-columns: 2.6rem 1fr auto;
+    gap: 0 1rem;
+    align-items: baseline;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  ol.phases li::before {
+    content: counter(ph, decimal-leading-zero);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+  ol.phases .ph-name { font-weight: 500; min-width: 0; }
+  ol.phases .ph-steps {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--fg-faint);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  ol.phases li.done .ph-steps { color: var(--good); }
+
+  /* ---- Callout ---- */
+  .note {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 0.9rem 1.1rem;
+    margin: 1.25rem 0;
+    font-size: 0.92rem;
+  }
+  .note p { max-width: none; }
+  .note .note-label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  /* ---- Lists ---- */
+  ul.plain {
+    margin: 0 0 1rem;
+    padding-left: 1.1rem;
+    max-width: 64ch;
+  }
+  ul.plain li { margin-bottom: 0.5rem; }
+  ul.plain li::marker { color: var(--fg-faint); }
+
+  /* ---- A rendered summary line, as it appears under a cell ---- */
+  .summary {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 4px;
+    background: var(--surface);
+    padding: 0.6rem 0.75rem;
+    overflow-x: auto;
+    white-space: nowrap;
+    margin: 0 0 1rem;
+  }
+  .summary .tag {
+    display: inline-block;
+    padding: 0 0.4rem;
+    border-radius: 2px;
+    background: var(--surface-sunk);
+    margin-right: 0.35rem;
+  }
+  .summary .tag.good { color: var(--good); }
+
+  /* ---- Status row ---- */
+  .status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .status li {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    border: 1px solid var(--rule-strong);
+    padding: 0.3rem 0.6rem;
+    border-radius: 2px;
+    color: var(--fg-dim);
+  }
+  .status li.ok {
+    border-color: var(--good);
+    color: var(--good);
+  }
+
+  footer {
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--fg);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--fg-faint);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+  }
+
+  @media (max-width: 700px) {
+    .facts { grid-template-columns: repeat(2, 1fr); }
+    .fact {
+      padding-left: 1.1rem;
+      border-left: 1px solid var(--rule);
+    }
+    .fact:nth-child(2n + 1) {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .fact:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+  }
+
+  @media (max-width: 480px) {
+    .facts { grid-template-columns: 1fr; }
+    .fact {
+      padding-left: 0;
+      border-left: 0;
+      border-top: 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .fact:last-child { border-bottom: 0; }
+    ol.phases li { grid-template-columns: 2.2rem 1fr; }
+    ol.phases .ph-steps { grid-column: 2; }
+  }
 </style>
 </head>
 <body>
-<main>
-<h1>Anthropic Notebook Lab</h1>
-<p class="lede">Learn the Claude API by writing the code: one Jupyter notebook per topic of the Claude Certified Developer – Foundations exam, with every request, response, token count and cost shown right under the cell that caused it.</p>
-<div class="tags">
-  <span class="tag">Python + the anthropic SDK</span><span class="tag">19 notebooks</span><span class="tag">worked + starter for each</span><span class="tag">Claude or local Ollama</span><span class="tag">runs locally</span>
+<div class="wrap">
+
+  <header class="top">
+    <p class="eyebrow">Project overview · local study tool</p>
+    <h1>Anthropic Notebook Lab</h1>
+    <p class="standfirst">The Claude API, learned by writing the code: one notebook per exam topic, with every request, response and cost under the cell that caused it.</p>
+  </header>
+
+  <dl class="facts">
+    <div class="fact">
+      <dt>Status</dt>
+      <dd>Complete<small>steps 0–8 of 8</small></dd>
+    </div>
+    <div class="fact">
+      <dt>Notebooks</dt>
+      <dd>19<small>worked + starter each</small></dd>
+    </div>
+    <div class="fact">
+      <dt>Providers</dt>
+      <dd>2<small>Claude, local Ollama</small></dd>
+    </div>
+    <div class="fact">
+      <dt>Full run</dt>
+      <dd>$0.02<small>measured, Haiku 5.5</small></dd>
+    </div>
+  </dl>
+
+  <section>
+    <h2>What it is</h2>
+    <p class="sec-note">The premise</p>
+    <p>A set of Jupyter notebooks for the <strong>Claude Certified Developer – Foundations</strong> (CCDV-F) exam, written against the real <code>anthropic</code> Python SDK. Each one covers a topic the exam tests, from streaming and tool use to prompt caching, evals and security, in small cells you run one at a time.</p>
+    <p>It is the third of a set. The <a href="https://cjsharp1.github.io/anthropic-chat-lab/">Anthropic Chat Lab</a> lets you turn dials and watch the API; the <a href="https://cjsharp1.github.io/anthropic-mcp-lab/">Anthropic MCP Lab</a> shows the MCP boundary. This one hands you the keyboard: you write the request, handle the stream, close the tool loop and price the cache yourself.</p>
+    <p>Every call made through the lab's helpers renders a summary line, then the request and response as collapsible JSON, right under the cell:</p>
+    <div class="summary"><span class="tag">claude</span><span class="tag">claude-haiku-5-5</span><span class="tag good">stop: end_turn</span>in 20 · out 25 · cache write 0 · cache read 3270 · <strong>$0.000047</strong> · 643 ms</div>
+    <p>For a section-by-section walkthrough of the helpers, the two providers, the starters and the checks, see <a href="docs/how-it-works.html">How it works</a>.</p>
+
+    <div class="note">
+      <span class="note-label">The idea the lab is built around</span>
+      <p>Every topic ships twice. The <strong>worked</strong> notebook has every cell filled in; the <strong>starter</strong> is generated from it, with the cells that matter left as TODOs. You solve the starter, and the cell after each exercise tells you <code>pass</code> or <code>FAIL</code>. The worked notebook is the answer key, not the place to start.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tech stack</h2>
+    <p class="sec-note">Python · Jupyter · the anthropic SDK · no framework</p>
+
+    <h3>Runtime dependencies</h3>
+    <div class="t-scroll">
+      <table>
+        <thead>
+          <tr><th>Package</th><th>Version</th><th>Role</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="name">anthropic</td><td class="mono">2.16.0</td><td>The Claude SDK, used against Claude and against Ollama's Messages-compatible endpoint</td></tr>
+          <tr><td class="name">ipykernel</td><td class="mono">7.4.0</td><td>The Jupyter kernel the notebooks run in</td></tr>
+          <tr><td class="name">python-dotenv</td><td class="mono">1.2.4</td><td>Reads <code>.env</code> without touching the process environment</td></tr>
+          <tr><td class="name">claude-agent-sdk</td><td class="mono">0.2.189</td><td>Notebook 14. Installed from source, so it runs the <code>claude</code> already on the machine</td></tr>
+          <tr><td class="name">mcp</td><td class="mono">2.3.0</td><td>Notebook 12's local MCP server and client</td></tr>
+          <tr><td class="name">nbformat · nbclient</td><td class="mono">5.11.1 · 0.11.0</td><td>Reading notebooks, and running them headless to test them</td></tr>
+          <tr><td class="name">tzdata</td><td class="mono">2026.6</td><td>Timezones for one tool in notebook 05; Windows has none built in</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Toolchain</h3>
+    <div class="t-scroll">
+      <table>
+        <thead>
+          <tr><th>Tool</th><th>Version</th><th>Role</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="name">uv</td><td class="mono">0.11</td><td>Pins every dependency with a date cutoff, so freshly published versions are refused</td></tr>
+          <tr><td class="name">ruff</td><td class="mono">0.17.6</td><td>Lint and format</td></tr>
+          <tr><td class="name">mypy</td><td class="mono">2.4.1</td><td>Typechecks the helpers and the scripts</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Platform</h3>
+    <div class="t-scroll">
+      <table>
+        <tbody>
+          <tr><td class="name">Python</td><td><span class="num">3.12</span>, in a repo-local <code>.venv</code></td></tr>
+          <tr><td class="name">Front end</td><td>Jupyter in VS Code. No custom UI: the notebook is the teaching surface</td></tr>
+          <tr><td class="name">Models</td><td>Claude Haiku 5.5 by default (the cheapest that shows each concept); <code>llama3.2:3b</code> and <code>qwen3.5:4b</code> locally</td></tr>
+          <tr><td class="name">Claude Code</td><td>Notebooks 14 and 17 drive it, using your own login by default</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Why Python, not TypeScript</h3>
+    <p>The other labs are TypeScript, and this one began on Deno's TypeScript kernel. It moved to Python after endpoint security repeatedly flagged Deno, whose Jupyter kernel always runs with full permissions: a pattern malware uses. The standard Python kernel is everyday developer tooling, and it also delivered every line of output, where the Deno kernel dropped some.</p>
+  </section>
+
+  <section>
+    <h2>What's in it</h2>
+    <p class="sec-note">19 notebooks · 24 exam skills covered</p>
+
+    <h3>The notebooks</h3>
+    <div class="t-scroll">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Topic</th><th>Exam domains</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">00</td><td>Setup: first call, reading a Message</td><td>Applications, Security</td></tr>
+          <tr><td class="mono">01</td><td>Messages basics: roles, state, stop reasons</td><td>Applications</td></tr>
+          <tr><td class="mono">02</td><td>Model options: tiers, tokens, pinning</td><td>Model selection</td></tr>
+          <tr><td class="mono">03</td><td>Streaming: events in order, and their bugs</td><td>Applications</td></tr>
+          <tr><td class="mono">04</td><td>Structured output and defensive parsing</td><td>Prompt and context</td></tr>
+          <tr><td class="mono">05</td><td>Tool use: definitions, <code>tool_choice</code>, parallel calls</td><td>Tools and MCP</td></tr>
+          <tr><td class="mono">06</td><td>The agent loop, written by hand</td><td>Agents</td></tr>
+          <tr><td class="mono">07</td><td>Vision, documents, citations, Files API</td><td>Applications, Prompt and context</td></tr>
+          <tr><td class="mono">08</td><td>Prompt caching</td><td>Model selection and cost</td></tr>
+          <tr><td class="mono">09</td><td>Thinking and effort</td><td>Model selection</td></tr>
+          <tr><td class="mono">10</td><td>Token counting and Message Batches</td><td>Cost</td></tr>
+          <tr><td class="mono">11</td><td>Errors and retries, against a scripted fake API</td><td>Applications</td></tr>
+          <tr><td class="mono">12</td><td>MCP: tools from a server</td><td>Tools and MCP</td></tr>
+          <tr><td class="mono">13</td><td>Evals: golden sets, graders, calibrated judges</td><td>Eval and debugging</td></tr>
+          <tr><td class="mono">14</td><td>The Claude Agent SDK: hooks, subagents, caps</td><td>Agents, Security</td></tr>
+          <tr><td class="mono">15</td><td>Context engineering: prompt revision, pruning, compaction</td><td>Prompt and context</td></tr>
+          <tr><td class="mono">16</td><td>Security: injection, guardrails in code, keys</td><td>Security</td></tr>
+          <tr><td class="mono">17</td><td>Claude Code headless: CLAUDE.md, settings, permissions, hooks</td><td>Claude Code</td></tr>
+          <tr><td class="mono">99</td><td>Scratch: free play with every preset</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Three kinds of exercise</h3>
+    <div class="t-scroll">
+      <table>
+        <thead>
+          <tr><th>Kind</th><th>The starter asks you to</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="name">write</td><td>Write the code: the stream handler, the tool runner, the retry rule, the judge</td></tr>
+          <tr><td class="name">predict</td><td>Commit to an answer (a <code>stop_reason</code>, a token count, an attempt count) before the next cell shows the real one</td></tr>
+          <tr><td class="name">fix</td><td>Find the defect in a cell that looks right: a dropped stream chunk, a hook that fails open, a deny rule that matches nothing</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Exam-style decisions</h3>
+    <p>Every notebook ends with <strong>Which would you choose</strong>: a scenario, the pick, the principle that decides it (named as in the Certification Trainer), the cell that demonstrates it, and the official doc behind it. A script turns these, and every fix exercise, into draft multiple-choice items for the trainer.</p>
+
+    <h3>Two providers, kept honest</h3>
+    <p>Ollama serves a subset of the Messages API, so the same client talks to Claude or a local model. But Ollama silently ignores most features it lacks (<code>tool_choice</code>, structured output, caching) and accepts requests Claude rejects. On the local provider, the helpers refuse both with the reason, so a free local run never teaches the wrong lesson.</p>
+  </section>
+
+  <section>
+    <h2>How it was built</h2>
+    <p class="sec-note">9 steps from a written plan · all complete</p>
+
+    <p>Built from <code>PLAN.md</code>, which doubles as the decision log: every API fact the notebooks state was checked against the live API or the docs before it went in, and is recorded there with its source and date.</p>
+
+    <ol class="phases">
+      <li class="done"><span class="ph-name">Verify facts: exam guide, models, prices, Ollama's real behavior</span> <span class="ph-steps">done</span></li>
+      <li class="done"><span class="ph-name">Repo skeleton: tasks, checks, the strip-outputs hook</span> <span class="ph-steps">done</span></li>
+      <li class="done"><span class="ph-name">The helpers (labkit) and notebook 00</span> <span class="ph-steps">done</span></li>
+      <li class="done"><span class="ph-name">Tooling: template, starters, coverage</span> <span class="ph-steps">done</span></li>
+      <li class="done"><span class="ph-name">Minimum useful lab: streaming, tools, agent loop, caching</span> <span class="ph-steps">done</span></li>
+      <li class="done"><span class="ph-name">The remaining fourteen notebooks</span> <span class="ph-steps">done</span></li>
+      <li class="done"><span class="ph-name">Export to the Certification Trainer</span> <span class="ph-steps">done</span></li>
+      <li class="done"><span class="ph-name">Reader docs and Pages</span> <span class="ph-steps">done</span></li>
+      <li class="done"><span class="ph-name">Full pass: every notebook, every provider, fresh kernels</span> <span class="ph-steps">done</span></li>
+    </ol>
+
+    <h3>Facts the build turned up</h3>
+    <ul class="plain">
+      <li>API version 2026-10-21 removed <code>temperature</code>, <code>top_p</code> and <code>top_k</code>; Python SDK 2.x no longer accepts them at all. Prefill and <code>budget_tokens</code> thinking are 400s on current models.</li>
+      <li>A streamed <code>overloaded_error</code> arrives under HTTP status 200, so a retry rule keyed on status alone misses it.</li>
+      <li>Two guardrails fail open without a warning: an Agent SDK hook returning its decision in the wrong shape, and a Claude Code deny rule written <code>Write(path)</code> instead of <code>Edit(path)</code>. Both exercises check the disk, not the reply.</li>
+      <li>A two-page PDF cost 23 times the tokens of the same text. Haiku 5.5's adaptive thinking can spend a small <code>max_tokens</code> entirely, leaving a reply with no text.</li>
+      <li>With a naive prompt, a small local model obeyed an injected email and tried to send the inbox to an attacker; Claude declined. The code-level gate stopped it either way.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Conventions held through the build</h2>
+    <p class="sec-note">What the code enforces on itself</p>
+
+    <h3>Every file explains itself</h3>
+    <p>Each Python file opens with a docstring saying what it does and why it exists; every notebook opens with the concept, what to watch for, provider support and what the exam cares about; every code cell has a line above it saying what it shows. <code>python lab.py check</code> enforces all of it, along with typechecking, linting, cleared outputs and up-to-date starters.</p>
+
+    <h3>Starters are generated, never edited</h3>
+    <p>Worked cells carry <code># @keep</code> and <code># @starter</code> markers; a script builds the starters from them, and the gate fails if a starter is stale. The step 8 pass ran every starter to confirm it fails only at its exercises.</p>
+
+    <h3>Security by construction</h3>
+    <ul class="plain">
+      <li>The API key is read only from <code>.env</code>, never printed or logged, and the client pins <code>https://api.anthropic.com</code> so a gateway setting in the shell cannot redirect it.</li>
+      <li>Notebook outputs (requests, responses, costs) are stripped before every commit; a pre-commit hook refuses otherwise.</li>
+      <li>Nothing runs from temp folders and no runtime gets blanket permissions. Throwaway work lives in a git-ignored folder inside the repo.</li>
+      <li>Claude Code runs (notebooks 14, 17) use your own login by default, ignore personal settings for reproducibility, and experiment in a sandbox folder the notebook deletes.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Current state</h2>
+    <p class="sec-note">Verified 3 December 2026</p>
+
+    <ul class="status">
+      <li class="ok">check passes: types, lint, audit, outputs, starters</li>
+      <li class="ok">51 fresh-kernel runs · 0 errors in worked notebooks</li>
+      <li class="ok">every starter fails only at its exercises</li>
+      <li class="ok">100% of exam weight covered</li>
+      <li>19 notebooks · 19 starters</li>
+      <li>2,619 lines of Python</li>
+      <li>full run on Claude: $0.02</li>
+    </ul>
+
+    <div class="note">
+      <span class="note-label">What this is for</span>
+      <p>Studying, by doing. Every figure above is measured, and every API fact in the notebooks was checked live. <strong>It is not production code</strong>: the helpers exist to make calls visible, and the notebooks are built to be read, run and broken on purpose.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>anthropic-notebook-lab</span>
+    <span>Python 3.12 · anthropic 2.16 · Jupyter</span>
+    <span>Local only · <a href="https://github.com/cjsharp1/anthropic-notebook-lab">source on GitHub</a></span>
+  </footer>
+
 </div>
-
-<h2>Write it, run it, see what went over the wire</h2>
-<div class="grid">
-  <div class="card"><h3>Worked and starter</h3><p>Every topic ships twice: the worked notebook is the answer key; the starter leaves the cells that matter as TODOs for you to write.</p></div>
-  <div class="card"><h3>Three kinds of exercise</h3><p><b>Write</b> the code, <b>predict</b> the output before running it, or <b>fix</b> a deliberately broken cell. A check cell prints pass or FAIL.</p></div>
-  <div class="card"><h3>Exam-style decisions</h3><p>Each notebook ends with “Which would you choose”: a scenario, the pick, the principle that decides it, and the official doc behind it.</p></div>
-  <div class="card"><h3>Facts checked live</h3><p>Every API claim was tested against the real API before it went in, and the plan records each one with its source.</p></div>
-</div>
-
-<h2>What appears under each call</h2>
-<p>The lab's helpers wrap the SDK only to observe it. Each call renders a summary line, then the request and response as collapsible JSON, and appends one line to a local log:</p>
-<div class="summary"><span class="pill">claude</span><span class="pill">claude-haiku-5-5</span><span class="pill good">stop: end_turn</span>in 20 · out 25 · cache write 0 · cache read 3270 · <b>$0.000047</b> · 643 ms</div>
-<p style="margin-top:14px">On the local provider, a guard refuses fields Ollama would silently ignore and requests Claude would reject, with the reason, so a free local run never teaches the wrong lesson.</p>
-
-<h2>The notebooks</h2>
-<div class="table-wrap">
-<table>
-<thead><tr><th>#</th><th>Topic</th><th>Exam domains</th></tr></thead>
-<tbody>
-<tr><td class="n">00</td><td>Setup: first call, reading a Message</td><td>Applications, Security</td></tr>
-<tr><td class="n">01</td><td>Messages basics: roles, state, stop reasons</td><td>Applications</td></tr>
-<tr><td class="n">02</td><td>Model options: tiers, tokens, pinning</td><td>Model selection</td></tr>
-<tr><td class="n">03</td><td>Streaming: events in order, and their bugs</td><td>Applications</td></tr>
-<tr><td class="n">04</td><td>Structured output and defensive parsing</td><td>Prompt &amp; context</td></tr>
-<tr><td class="n">05</td><td>Tool use: definitions, tool_choice, parallel calls</td><td>Tools &amp; MCP</td></tr>
-<tr><td class="n">06</td><td>The agent loop, written by hand</td><td>Agents</td></tr>
-<tr><td class="n">07</td><td>Vision, documents, citations, Files API</td><td>Applications, Prompt &amp; context</td></tr>
-<tr><td class="n">08</td><td>Prompt caching</td><td>Model selection &amp; cost</td></tr>
-<tr><td class="n">09</td><td>Thinking and effort</td><td>Model selection</td></tr>
-<tr><td class="n">10</td><td>Token counting and Message Batches</td><td>Cost</td></tr>
-<tr><td class="n">11</td><td>Errors and retries</td><td>Applications</td></tr>
-<tr><td class="n">12</td><td>MCP: tools from a server</td><td>Tools &amp; MCP</td></tr>
-<tr><td class="n">13</td><td>Evals: golden sets, graders, calibrated judges</td><td>Eval &amp; debugging</td></tr>
-<tr><td class="n">14</td><td>The Claude Agent SDK: hooks, subagents, caps</td><td>Agents, Security</td></tr>
-<tr><td class="n">15</td><td>Context engineering: prompt revision, pruning, compaction</td><td>Prompt &amp; context</td></tr>
-<tr><td class="n">16</td><td>Security: injection, guardrails in code, keys</td><td>Security</td></tr>
-<tr><td class="n">17</td><td>Claude Code headless: CLAUDE.md, settings, permissions</td><td>Claude Code</td></tr>
-<tr><td class="n">99</td><td>Scratch: free play</td><td>—</td></tr>
-</tbody>
-</table>
-</div>
-
-<h2>Getting started</h2>
-<ol class="steps">
-  <li>Clone the repo and create the environment: <code>uv venv .venv</code>, then <code>uv pip sync requirements.txt --python .venv</code>.</li>
-  <li>Copy <code>.env.example</code> to <code>.env</code> and add an Anthropic API key (or skip it and run against Ollama).</li>
-  <li>Open <code>starters/00-setup.ipynb</code> in VS Code with the <code>.venv</code> kernel, and save your own copy as <code>*.mine.ipynb</code>.</li>
-  <li>Track progress in <code>docs/coverage.md</code>; <code>python lab.py coverage</code> turns it into a readiness score weighted by exam weight.</li>
-</ol>
-<p>The <a href="docs/how-it-works.html">reader's tour</a> explains how a call flows through the helpers, how starters are generated, and how the two providers are kept honest.</p>
-
-<footer>
-  <a href="https://github.com/cjsharp1/anthropic-notebook-lab">Source on GitHub</a> · MIT license · Companion to anthropic-chat-lab and anthropic-mcp-lab.
-</footer>
-</main>
 </body>
 </html>
