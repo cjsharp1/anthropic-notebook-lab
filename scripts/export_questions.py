@@ -163,10 +163,43 @@ def schema(objectives: list[str], tiebreakers: list[str]) -> dict[str, Any]:
             "objective": {"type": "string", "enum": objectives},
             "tiebreaker": {"type": "string", "enum": tiebreakers},
             "volatile": {"type": "boolean"},
+            "exhibit_code": {"type": "string"},
         },
-        "required": ["stem", "correct", "distractors", "rationale", "objective", "tiebreaker", "volatile"],
+        "required": [
+            "stem",
+            "correct",
+            "distractors",
+            "rationale",
+            "objective",
+            "tiebreaker",
+            "volatile",
+            "exhibit_code",
+        ],  # fmt: skip
         "additionalProperties": False,
     }
+
+
+def decision_material(src: dict[str, Any], tiebreaker: str) -> str:
+    """What the drafting model is given for a "Which would you choose" decision."""
+    return (
+        f"Decision from a study notebook:\n{src['context']}\n\nThe correct option must express this "
+        f"pick: {src['pick']}\nThe deciding principle is: {tiebreaker}\n"
+        "This item has no exhibit: set exhibit_code to an empty string."
+    )
+
+
+def fix_material(src: dict[str, Any]) -> str:
+    """What the drafting model is given for a fix exercise. The exhibit is rewritten as plain SDK
+    code, because the notebooks' own code uses lab helpers no exam item would show."""
+    return (
+        f"A defect from a study notebook.\nSymptom: {src['symptom']}\n\nBroken code:\n{src['broken']}\n\n"
+        f"Fixed code (with a comment naming the bug):\n{src['fixed']}\n\nWrite an item that shows the "
+        "broken code as an exhibit and asks which change fixes the defect. In exhibit_code, rewrite the "
+        "broken code as plain Python using the anthropic SDK directly (client.messages.create and so on), "
+        "keeping exactly the same defect, with no study-lab helpers (no call(), knobs, label=, quiet=, "
+        "provider=, labkit, guard). The stem describes the situation and refers to the exhibit, but must "
+        "not contain the code itself."
+    )
 
 
 def draft(material: str, objectives: list[str], tiebreakers: list[str], model: str) -> dict[str, Any] | None:
@@ -226,6 +259,11 @@ def check(item: dict[str, Any], objectives: dict[str, str], tiebreakers: dict[st
     objective = item["objectives"][0]
     if objectives and objectives.get(objective) != item["domains"][0]:
         problems.append(f"objective {objective} does not belong to domain {item['domains'][0]}")
+    exhibit = item["exhibit"]["body"] if item["exhibit"] else ""
+    if re.search(r"\bknobs\b|quiet=|label=|labkit|\bcall\(", exhibit):
+        problems.append("the exhibit still uses study-lab helpers")
+    if re.search(r"(?m)^\s*(def |import |return |for )", item["stem"]):
+        problems.append("the stem contains code; it belongs in the exhibit only")
     lengths = [len(o["text"]) for o in item["options"]]
     correct = "ABCD".index(item["correct"])
     if lengths[correct] == max(lengths) and lengths.count(max(lengths)) == 1:
@@ -266,17 +304,10 @@ def main() -> int:
             qid = f"NBL-{number}-{n}"
             if kind == "decision":
                 tb = trainer_tbs.get(normalize(src["tiebreaker"]), src["tiebreaker"])
-                material = (
-                    f"Decision from a study notebook:\n{src['context']}\n\nThe correct option must express this "
-                    f"pick: {src['pick']}\nThe deciding principle is: {tb}"
-                )
+                material = decision_material(src, tb)
                 tiebreakers, exhibit, docs = [tb], None, src["docs"]
             else:
-                material = (
-                    f"A defect from a study notebook.\nSymptom: {src['symptom']}\n\nBroken code:\n{src['broken']}\n\n"
-                    f"Fixed code (with a comment naming the bug):\n{src['fixed']}\n\nWrite an item that shows the "
-                    "broken code as an exhibit and asks which change fixes the defect."
-                )
+                material = fix_material(src)
                 tiebreakers = tb_names or ["Root cause"]
                 exhibit, docs = {"lang": "python", "title": "Code under review", "body": src["broken"]}, []
             if limit and len(items) >= limit:
@@ -285,6 +316,9 @@ def main() -> int:
                 report.append(f"- {qid} ({kind}): {(src.get('situation') or src['symptom'])[:100]}")
                 continue
             drafted = draft(material, skills, tiebreakers, model)
+            # For fix items, the plain-SDK rewrite replaces the lab's own code as the exhibit.
+            if drafted is not None and exhibit is not None and drafted["exhibit_code"].strip():
+                exhibit = {**exhibit, "body": drafted["exhibit_code"].strip()}
             if drafted is None:
                 report.append(f"- {qid} ({kind}): **no draft** (model reply was not usable)")
                 continue
