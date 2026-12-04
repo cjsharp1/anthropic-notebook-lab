@@ -442,57 +442,76 @@
     <p class="sec-note">Every part, and where it runs</p>
     <figure>
       <div class="diagram-scroll">
-      <svg class="diagram" viewBox="0 0 820 400" role="img" aria-labelledby="dg-title dg-desc">
+      <svg class="diagram" viewBox="0 0 860 400" role="img" aria-labelledby="dg-title dg-desc">
         <title id="dg-title">The parts of the lab</title>
-        <desc id="dg-desc">A notebook cell calls labkit, which checks the request with its guard, sends it through the SDK client to either the Claude API or local Ollama, renders the result under the cell and appends to a log. Notebooks 14 and 17 drive Claude Code instead, and notebook 12 talks to a local MCP server.</desc>
+        <desc id="dg-desc">A notebook cell calls labkit. labkit checks the request with its guard and sends it through the SDK client, either to the Claude API with your key or to Ollama on your machine. It renders the result under the cell and appends a line to logs. Notebook 12 starts a local MCP server; notebooks 14 and 17 drive Claude Code, which uses your own login.</desc>
         <defs>
           <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker>
           <marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-accent" d="M0,0 L10,5 L0,10 z"/></marker>
         </defs>
-        <rect class="zone" x="10" y="20" width="520" height="360" rx="6"/>
-        <text class="t-zone" x="24" y="40">YOUR MACHINE · .venv</text>
-        <rect class="box" x="30" y="60" width="170" height="64" rx="4"/>
+
+        <!-- Your machine -->
+        <rect class="zone" x="10" y="20" width="550" height="362" rx="6"/>
+        <text class="t-zone" x="26" y="42">YOUR MACHINE · .venv</text>
+
+        <rect class="box" x="30" y="60" width="200" height="64" rx="4"/>
         <text class="t-title" x="46" y="86">Notebook cell</text>
         <text class="t-mono" x="46" y="106">call(params, provider)</text>
-        <rect class="box-accent" x="250" y="56" width="260" height="210" rx="4"/>
-        <text class="t-title" x="266" y="80">labkit</text>
-        <rect class="box" x="266" y="92" width="228" height="34" rx="3"/><text class="t-mono" x="278" y="114">providers.py · the guard</text>
-        <rect class="box" x="266" y="134" width="228" height="34" rx="3"/><text class="t-mono" x="278" y="156">client.py · key, pinned URL</text>
-        <rect class="box" x="266" y="176" width="110" height="34" rx="3"/><text class="t-mono" x="276" y="198">render.py</text>
-        <rect class="box" x="384" y="176" width="110" height="34" rx="3"/><text class="t-mono" x="394" y="198">log.py</text>
-        <rect class="box" x="266" y="218" width="228" height="34" rx="3"/><text class="t-mono" x="278" y="240">trace.py · stream.py</text>
-        <path class="line-accent" d="M200,92 L246,92" marker-end="url(#aha)"/>
-        <rect class="box" x="30" y="160" width="170" height="54" rx="4"/>
-        <text class="t-title" x="46" y="184">Output under cell</text>
-        <text class="t-mono" x="46" y="202">summary + JSON</text>
-        <path class="line" d="M266,193 L204,190" marker-end="url(#ah)"/>
-        <rect class="box" x="30" y="290" width="150" height="54" rx="4"/>
-        <text class="t-title" x="46" y="314">logs/</text>
-        <text class="t-mono" x="46" y="332">one JSON line per call</text>
-        <path class="line" d="M439,210 L439,280 L184,315" marker-end="url(#ah)"/>
-        <rect class="box" x="250" y="300" width="120" height="54" rx="4"/>
-        <text class="t-title" x="264" y="324">Ollama</text>
-        <text class="t-mono" x="264" y="342">:11434 · llama, qwen</text>
-        <rect class="box-ext" x="390" y="300" width="120" height="54" rx="4"/>
-        <text class="t-title" x="404" y="324">MCP server</text>
-        <text class="t-mono" x="404" y="342">stdio · notebook 12</text>
-        <path class="line" d="M300,266 L300,296" marker-end="url(#ah)"/>
-        <rect class="zone" x="560" y="20" width="250" height="360" rx="6"/>
-        <text class="t-zone" x="574" y="40">ANTHROPIC</text>
-        <rect class="box" x="580" y="60" width="210" height="70" rx="4"/>
-        <text class="t-title" x="596" y="86">Claude API</text>
-        <text class="t-mono" x="596" y="106">api.anthropic.com</text>
-        <text class="t-mono" x="596" y="122">Messages, Files, Batches</text>
-        <path class="line-accent" d="M494,151 L576,100" marker-end="url(#aha)"/>
-        <text class="t-label" x="512" y="118">your key</text>
-        <rect class="box-ext" x="580" y="200" width="210" height="80" rx="4"/>
-        <text class="t-title" x="596" y="226">Claude Code</text>
-        <text class="t-mono" x="596" y="246">claude -p · Agent SDK</text>
-        <text class="t-mono" x="596" y="262">notebooks 14, 17</text>
-        <text class="t-mono" x="596" y="300">uses your own login</text>
+
+        <rect class="box" x="30" y="208" width="200" height="54" rx="4"/>
+        <text class="t-title" x="46" y="231">Output under cell</text>
+        <text class="t-mono" x="46" y="249">summary + JSON trees</text>
+
+        <rect class="box-accent" x="270" y="56" width="270" height="214" rx="4"/>
+        <text class="t-title" x="286" y="80">labkit</text>
+        <rect class="box" x="286" y="92" width="238" height="34" rx="3"/>
+        <text class="t-mono" x="298" y="114">providers.py · the guard</text>
+        <rect class="box" x="286" y="134" width="238" height="34" rx="3"/>
+        <text class="t-mono" x="298" y="156">client.py · key, pinned URL</text>
+        <rect class="box" x="286" y="176" width="238" height="34" rx="3"/>
+        <text class="t-mono" x="298" y="198">trace.py · stream.py</text>
+        <rect class="box" x="286" y="218" width="115" height="34" rx="3"/>
+        <text class="t-mono" x="298" y="240">render.py</text>
+        <rect class="box" x="409" y="218" width="115" height="34" rx="3"/>
+        <text class="t-mono" x="421" y="240">log.py</text>
+
+        <rect class="box-ext" x="30" y="306" width="200" height="60" rx="4"/>
+        <text class="t-title" x="46" y="330">MCP server</text>
+        <text class="t-mono" x="46" y="350">stdio · notebook 12</text>
+
+        <rect class="box" x="262" y="306" width="132" height="60" rx="4"/>
+        <text class="t-title" x="278" y="330">Ollama</text>
+        <text class="t-mono" x="278" y="350">localhost:11434</text>
+
+        <rect class="box" x="410" y="306" width="138" height="60" rx="4"/>
+        <text class="t-title" x="426" y="330">logs/</text>
+        <text class="t-mono" x="426" y="350">a line per call</text>
+
+        <!-- Flows inside the machine: all straight, none crossing -->
+        <path class="line-accent" d="M230,92 L266,92" marker-end="url(#aha)"/>
+        <path class="line" d="M286,235 L234,235" marker-end="url(#ah)"/>
+        <path class="line" d="M328,270 L328,302" marker-end="url(#ah)"/>
+        <path class="line" d="M466,252 L466,302" marker-end="url(#ah)"/>
+
+        <!-- Anthropic -->
+        <rect class="zone" x="600" y="20" width="250" height="362" rx="6"/>
+        <text class="t-zone" x="616" y="42">ANTHROPIC</text>
+
+        <rect class="box" x="620" y="114" width="210" height="76" rx="4"/>
+        <text class="t-title" x="636" y="138">Claude API</text>
+        <text class="t-mono" x="636" y="158">api.anthropic.com</text>
+        <text class="t-mono" x="636" y="176">your key, from .env</text>
+
+        <rect class="box-ext" x="620" y="230" width="210" height="88" rx="4"/>
+        <text class="t-title" x="636" y="254">Claude Code</text>
+        <text class="t-mono" x="636" y="274">claude -p · Agent SDK</text>
+        <text class="t-mono" x="636" y="292">notebooks 14 and 17</text>
+        <text class="t-mono" x="636" y="308">your own login</text>
+
+        <path class="line-accent" d="M524,151 L616,151" marker-end="url(#aha)"/>
       </svg>
       </div>
-      <figcaption><b>Figure 3</b> labkit sits between every cell and the provider; dashed boxes are used by single notebooks</figcaption>
+      <figcaption><b>Figure 3</b> labkit sits between every cell and the provider; dashed boxes are used by particular notebooks only</figcaption>
     </figure>
     <p>Everything runs on your machine except the Claude API. Ollama is a local server; the MCP server in notebook 12 is a subprocess the notebook starts and stops; Claude Code in notebooks 14 and 17 is the program you already have installed, run as a child process.</p>
   </section>
