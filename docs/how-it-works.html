@@ -534,7 +534,7 @@
   <section id="labkit">
     <h2>labkit: thin, and only watching</h2>
     <!-- Line count: raw lines in tracked labkit .py files, `wc -l $(git ls-files 'labkit/*.py')`. -->
-    <p class="sec-note">Nine small modules · 1,490 lines</p>
+    <p class="sec-note">Nine small modules plus <code>__init__.py</code> · 1,490 lines</p>
     <p>labkit exists to make calls visible, never to hide how they work. Each notebook makes its call once with the raw SDK before switching to the helper, and no helper changes a request silently: the one field labkit ever adds (<code>stream: true</code>, from <code>messages.stream()</code>) is shown in the rendered request.</p>
     <div class="t-scroll">
       <table>
