@@ -130,6 +130,15 @@ def extract_fixes(cells: list[dict[str, Any]]) -> list[dict[str, Any]]:
 # 2. Drafting
 # ---------------------------------------------------------------------------
 
+# The first export's hand review (2026-12-04, PLAN.md §11) reworded 73 of 110
+# drafts. The commonest fixes were distractors built on `temperature`, which
+# current models reject, and exhibits using models retired on 2026-11-30, so
+# STYLE forbids both and check() flags any that slip through. Update this set
+# when the model lineup changes (§11 records it).
+CURRENT_MODELS = {"claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-2"}
+SAMPLING = re.compile(r"\b(temperature|top_p|top_k)\b")
+MODEL_ID = re.compile(r"\bclaude-[a-z]+-\d[\w-]*")
+
 STYLE = (
     "You write certification exam items for the Claude Certified Developer – Foundations (CCDV-F) exam, "
     "for a practice trainer. Rules: the stem is a short, concrete workplace scenario about a production "
@@ -140,7 +149,12 @@ STYLE = (
     "four options are parallel in form; write the correct option first and concisely, then make every "
     "distractor at least as long as it; no 'all/none of the above', no 'both' or 'neither'; explanations "
     "say in one sentence why each option is right or wrong; American English; do not copy text from any "
-    "real exam. Base every fact only on the material given."
+    "real exam. Base every fact only on the material given. Facts every item must respect: current Claude "
+    "models reject sampling parameters (temperature, top_p, top_k), so never offer tuning one as a fix "
+    "unless the material is itself about that rejection; "
+    "name only current models (" + ", ".join(sorted(CURRENT_MODELS)) + "), never a 3.x or 4.x model; no "
+    "distractor may also fix the problem or be defensible as correct, and an explanation must not claim an "
+    "API behavior the material does not state."
 )
 
 
@@ -246,7 +260,7 @@ def assemble(item: dict[str, Any], *, qid: str, position: int, exhibit: dict[str
         "exhibit": exhibit,
         "options": [{"key": keys[i], "text": o["text"], "explanation": o["explanation"]} for i, o in enumerate(options)],
         "correct": keys[position], "tiebreaker": item["tiebreaker"], "rationale": item["rationale"],
-        "sources": [GUIDE] + [{"title": url.rsplit("/", 1)[-1].replace("-", " ") or url, "url": url, "type": "docs"} for url in docs],
+        "sources": [GUIDE] + [{"title": url.rsplit("/", 1)[-1].replace("-", " ").capitalize() or url, "url": url, "type": "docs"} for url in docs],
         "note": note, "volatile": item["volatile"], "contentDate": date.today().isoformat(),
     }  # fmt: skip
 
@@ -268,7 +282,44 @@ def check(item: dict[str, Any], objectives: dict[str, str], tiebreakers: dict[st
     correct = "ABCD".index(item["correct"])
     if lengths[correct] == max(lengths) and lengths.count(max(lengths)) == 1:
         problems.append("the correct option is the longest")
+    if any(SAMPLING.search(o["text"]) for o in item["options"]):
+        problems.append("an option offers a sampling parameter, which current models reject")
+    everything = " ".join(
+        [item["stem"], exhibit, item["rationale"]]
+        + [o["text"] + " " + o["explanation"] for o in item["options"]]
+    )
+    retired = sorted({m for m in MODEL_ID.findall(everything) if m not in CURRENT_MODELS})
+    if retired:
+        problems.append(f"names a model that is not current: {', '.join(retired)}")
     return problems
+
+
+DUPLICATE_OVERLAP = 0.35
+
+
+def answer_words(item: dict[str, Any]) -> set[str]:
+    """Content words of the correct option, the part two items on the same point share."""
+    text = next(o["text"] for o in item["options"] if o["key"] == item["correct"])
+    return {w for w in re.findall(r"[a-z0-9_]+", text.lower()) if len(w) > 3}
+
+
+def possible_duplicates(items: list[dict[str, Any]]) -> list[tuple[str, str, float]]:
+    """Pairs whose correct options overlap enough to suggest they test the same point.
+
+    Every drop in the first review was a duplicate: a notebook often teaches one
+    point as both a decision and a fix exercise, so two drafts can share an answer
+    in different words. Word overlap is only a hint: at 0.35 it listed 32 pairs
+    from that export and found 8 of the 12 duplicates the reviewers caught. So
+    the report lists the pairs for review and does not count them as flagged."""
+    words = [answer_words(i) for i in items]
+    pairs = []
+    for a in range(len(items)):
+        for b in range(a + 1, len(items)):
+            if words[a] and words[b]:
+                overlap = len(words[a] & words[b]) / min(len(words[a]), len(words[b]))
+                if overlap >= DUPLICATE_OVERLAP:
+                    pairs.append((items[a]["id"], items[b]["id"], overlap))
+    return sorted(pairs, key=lambda p: -p[2])
 
 
 def main() -> int:
@@ -340,6 +391,15 @@ def main() -> int:
             )
 
     if use_model:
+        pairs = possible_duplicates(items)
+        report += [
+            "",
+            f"## Possible duplicates ({len(pairs)})",
+            "",
+            "Pairs whose correct options overlap; keep one of each pair that tests the same point.",
+            "",
+        ]
+        report += [f"- {a} / {b} ({overlap:.2f})" for a, b, overlap in pairs]
         header = (
             "/* Draft CCDV-F Exam Simulation items generated by anthropic-notebook-lab's\n"
             " * scripts/export_questions.py from its notebooks' decisions and fix exercises.\n"

@@ -10,9 +10,9 @@ Deno/TypeScript to Python at the end of step 4 (§11, "Move to Python").
 All 19 notebooks (00–17 and 99) have starters; the step 8 full pass ran
 every worked notebook on each provider it supports and every starter, in
 fresh kernels, with 0 errors in worked notebooks. `export-questions`
-drafts trainer items into `exports/` for hand review. What remains is
-Chris's: studying, reviewing the drafted questions, and enabling GitHub
-Pages for `index.html`.
+drafts trainer items into `exports/` for hand review. The first export
+was reviewed and its 98 keepers merged into the trainer (2026-12-04, §11),
+and GitHub Pages serves `index.html`. What remains is Chris's: studying.
 
 Conventions in this document:
 
@@ -1069,6 +1069,22 @@ format (§4.6); no trainer issue needed.
   B 28 / C 27 / D 27. The first run flagged 47 drafts whose correct option
   was the longest, and fix-exercise stems mentioned "a study notebook";
   the drafting step now retries with that feedback and forbids lab terms.
+- **First export reviewed (2026-12-04):** four reviewers checked the 110
+  drafts against this section, the source notebooks and the docs. 12 were
+  dropped, every one a duplicate (a notebook often teaches one point as both
+  a decision and a fix exercise); 73 were reworded, 25 kept as drafted. The
+  commonest fixes: distractors built on `temperature` (11 items), exhibits
+  using `claude-sonnet-4-5`, retired 2026-11-30 (9), and lab wording. Others
+  were single facts: overriding `timeout` does disable the SDK's long-request
+  `ValueError`; the Files API saves the re-upload, not tokens; a stream cut
+  off on 4.6+ models can be resumed with a user turn as well as retried. The
+  98 keepers became the trainer's CCDV-F set dv_set6 (DV-369 to DV-466,
+  trainer PR merged 2026-12-04), taking that bank from 300 to 398.
+  `export_questions.py` now feeds the lessons back: the prompt forbids
+  sampling-parameter fixes and non-current model ids, `check()` flags both
+  (it finds all 20 in the first export), and the report lists possible
+  duplicates by answer-word overlap (32 pairs, 8 of the 12 known ones), as a
+  hint for the reviewer rather than a flag.
 - **Generated notebooks declare nbformat 4.4**, which does not require
   cell ids, so rebuilding a notebook does not churn ids in the diff.
 - **Beta features are called through `client("claude").beta.messages`**
