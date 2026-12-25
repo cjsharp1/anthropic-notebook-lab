@@ -948,14 +948,14 @@ format (§4.6); no trainer issue needed.
   ~178 MB Claude Code executable that would run from `.venv`, while the
   source package uses the `claude` already on PATH. Credentials default
   to **inherit** (the child process uses whatever the user's `claude`
-  uses: Chris's company gateway); a `"lab_key"` knob value, built by
+  uses); a `"lab_key"` knob value, built by
   `labkit.claude_code_env`, uses the `.env` key against the public API
-  with every gateway variable blanked, for anyone outside the company.
-  Asked by Chris: "will it work for someone outside the company?" Yes if
-  their `claude` is installed and logged in; otherwise `lab_key`.
-- **Notebook 14 facts, checked live** (through the gateway, and once with
-  `lab_key`): pass a model *alias* (`haiku`), because the gateway rejected
-  the raw ID `claude-haiku-5-5` ("not supported by vertex-ai");
+  with every gateway variable blanked. Inherit works for anyone whose
+  `claude` is installed and logged in; otherwise use `lab_key`.
+- **Notebook 14 facts, checked live** (with inherited credentials, and
+  once with `lab_key`): pass a model *alias* (`haiku`), because a raw ID
+  such as `claude-haiku-5-5` can be rejected, depending on how the
+  reader's `claude` is set up;
   `setting_sources=[]` isolates runs from personal settings (the default
   loads all of them); a `PreToolUse` hook must return
   `hookSpecificOutput` with `permissionDecision: "deny"`, and a decision at
@@ -1060,7 +1060,7 @@ format (§4.6); no trainer issue needed.
   Claude cost of the whole pass: $0.0197 across 157 logged calls (Haiku
   5.5), plus a fraction of a cent for raw-SDK cells, which are not
   logged; notebooks 14 and 17 bill Claude Code usage to the user's own
-  login (gateway), a few cents per run.
+  login, a few cents per run.
 - **Step 6 first export:** 110 sources, 110 drafts; every tiebreaker and
   objective validated against the trainer; correct answers spread A 28 /
   B 28 / C 27 / D 27. The first run flagged 47 drafts whose correct option
