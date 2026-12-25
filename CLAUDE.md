@@ -58,11 +58,10 @@ Use the venv's Python (`.venv\Scripts\python` on Windows).
 - **The API key**: read only from `.env` by `labkit/client.py`; never
   print, log or render it. The Claude client pins
   `https://api.anthropic.com`; do not remove that.
-- **Endpoint security**: the user's machine flags attacker-like process
-  patterns. Never run scripts or interpreters from system temp folders,
+- **Safe processes**: never run scripts or interpreters from system temp folders,
   never use blanket-permission runtimes, and ask before installing new
   tools. Throwaway work goes in `.scratch/` (git-ignored); the venv is
-  `.venv/`. (This is why the lab moved from Deno to Python: PLAN.md §11.)
+  `.venv/`.
 - **Claude Code child processes** (notebooks 14, 17) inherit the user's
   own Claude Code setup by default; `labkit.claude_code_env("lab_key")`
   is the alternative. Pass model aliases (`haiku`), not raw model IDs.

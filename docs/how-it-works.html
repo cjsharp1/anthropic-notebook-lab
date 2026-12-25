@@ -674,7 +674,7 @@ MISSING the last 25 characters: ' overall chat experience.'</code></pre>
     <ul class="plain">
       <li>The API key is read only from <code>.env</code> by <code>labkit/client.py</code>. It is never printed, logged or rendered, and the Claude client pins <code>https://api.anthropic.com</code>, because the SDK otherwise reads <code>ANTHROPIC_BASE_URL</code> from the shell, which Claude Code behind a gateway sets.</li>
       <li>Notebook outputs hold requests, responses and costs; they are stripped before every commit, and the pre-commit hook refuses a commit that still carries them.</li>
-      <li>Nothing runs from system temp folders and no runtime gets blanket permissions: patterns endpoint security flags. Throwaway work lives in <code>.scratch/</code> inside the repo, git-ignored.</li>
+      <li>Nothing runs from system temp folders and no runtime gets blanket permissions. Throwaway work lives in <code>.scratch/</code> inside the repo, git-ignored.</li>
       <li>Dependencies are pinned exactly, and resolved with a date cutoff that refuses freshly published versions.</li>
     </ul>
   </section>
@@ -688,7 +688,7 @@ MISSING the last 25 characters: ' overall chat experience.'</code></pre>
         <thead><tr><th>Decision</th><th>Why</th></tr></thead>
         <tbody>
           <tr><td>Jupyter, not a custom app</td><td>Editable cells, run one at a time, state kept between them, output next to the code: everything a cell runner would have to rebuild</td></tr>
-          <tr><td>Python, not TypeScript</td><td>Deno's kernel tripped endpoint security and dropped output; Node's TypeScript kernels are unmaintained</td></tr>
+          <tr><td>Python, not TypeScript</td><td>The Python kernel is everyday tooling for notebooks; Deno's kernel dropped output; Node's TypeScript kernels are unmaintained</td></tr>
           <tr><td>One SDK for both providers</td><td>The lesson is the API, so the code a reader writes is the same whichever model answers</td></tr>
           <tr><td>The guard refuses, not warns</td><td>A silent no-op on the local provider would teach the wrong lesson</td></tr>
           <tr><td>Starters generated from markers</td><td>Explicit in the worked cell, no parsing of code, and they can never drift</td></tr>
