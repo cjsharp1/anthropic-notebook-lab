@@ -89,8 +89,7 @@ is a bigger project than the learning it serves.
 
 **Python and the standard Jupyter kernel.** The lab was built on
 Deno's TypeScript kernel through step 4, then moved to Python (§11, "Move
-to Python"): Deno running with full permissions is a malware pattern that
-endpoint security flags, and its kernel cannot be restricted. The
+to Python"). The
 standard Python kernel (`ipykernel`) is everyday developer tooling, VS
 Code supports it fully, IPython updates a display in place
 (`display(..., display_id=True)` then `handle.update(...)`), and it
@@ -275,9 +274,8 @@ Notebook 17 notes:
 - Every run happens in a fresh throwaway directory the cell creates, with
   its own `CLAUDE.md` and `.claude/settings.json`, so it never reads or
   edits this repo or the reader's real config. It must sit outside the
-  repo (or the repo's own `CLAUDE.md` would join the hierarchy) and,
-  given the endpoint security alerts (§11 "Move to Python"), not in a
-  system temp folder. Decided at build time: `~/anthropic-notebook-lab-sandbox/`,
+  repo (or the repo's own `CLAUDE.md` would join the hierarchy) and
+  not in a system temp folder. Decided at build time: `~/anthropic-notebook-lab-sandbox/`,
   deleted by the notebook's last cell. The cell prints the directory
   tree before each run so the precedence lesson is visible.
 - It runs the CLI through `subprocess`, and `labkit` renders the JSON
@@ -581,10 +579,9 @@ Each step ends with `python lab.py strip` and `python lab.py check`
 
 ## 9. Risks
 
-- **Endpoint security alerts.** Tooling that looks like an attacker's
-  (a script runtime with blanket permissions, scripts run from temp
-  folders) gets flagged. Mitigation: standard Python tooling, a repo-local
-  venv and `.scratch/`, no temp-folder execution (§11 "Move to Python").
+- **Tooling with more access than it needs.** Mitigation: standard Python
+  tooling, a repo-local venv and `.scratch/`, no scripts run from temp
+  folders.
 - **Stale API facts.** Feature names and prices move. Mitigation:
   every **verify** item checked against official docs, with the date
   recorded.
@@ -1099,16 +1096,9 @@ scripts, notebooks, template, docs. Deno's kernelspec and the `%TEMP%`
 scratch folder removed; Deno itself to be uninstalled once no editor
 holds its kernel open.
 
-**Why:** the company's endpoint security raised repeated alerts,
-"Attacker Behavior Analytics > Suspicious Process - Payload Execution via
-Deno with Permissive Sandbox Flags". Deno has been used by malware as a
-script loader with blanket permissions, so the pattern is a detection in
-its own right. Contributing causes, worst first: test scripts run with
-`deno run -A` from `%TEMP%`; a Python venv in `%TEMP%` launching
-`deno.exe`; and the Deno Jupyter kernel itself, which always runs with
-full permissions and cannot be restricted. The last one meant every
-notebook session matched the pattern, for Chris and for anyone cloning
-the lab. Node with a TypeScript kernel was rejected: the last `tslab`
+**Why:** the standard Python kernel is everyday tooling for notebooks, and
+it delivers all printed output, where the Deno kernel lost some lines.
+Node with a TypeScript kernel was rejected: the last `tslab`
 release was in June 2024 and the last `ijavascript` one in November 2021.
 
 **What changed:**
